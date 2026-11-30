@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>GESTAT</title>
 <script>/* version web : réglages Supabase dans config.js (à côté de index.html). Programme PC : fournis par le programme. Sur fabz91.github.io (téléphone) : code d'accès GT1 commun avec GESTIME / GESMAR. */if(!window.api&&!/github\.io$/.test(location.hostname))document.write('<script src="config.js"><\/script>')</script>
-<meta name="gs-version" content="30">
+<meta name="gs-version" content="31">
 <style>
 /* Layout (repris de GESTIME) : bandeau blanc [icône + titre + magasin ⌂] [logo] [⚙], rangée de 4 grands onglets verts, sélecteur de période, puis cartes coiffées d'un bandeau rouge. */
 :root{
@@ -478,6 +478,24 @@ td mark,.ctdet mark{background:#fff1a8;color:#111;border-radius:3px;padding:0 1p
 @media print{@page{size:A4 portrait;margin:7mm 8mm}body.ctprinting>*:not(#ctPrint){display:none!important}body.ctprinting>#ctPrint{display:block!important}#ctPrint pre{font-family:Consolas,"Courier New",monospace;font-size:var(--ctfs,8pt);line-height:1.12;margin:0;color:#000;white-space:pre}}
 .ctchips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px}
 .ctinfo{margin:4px 0 10px;color:var(--muted);font-size:13px}
+/* v31 : onglet Videor (base articles) */
+body.ph nav.tabs button[data-tab="videor"]{display:none}
+.vdrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}.vdrow select{max-width:240px}.vdrow input{padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:inherit;font:inherit}
+.vdrow .lb{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-left:4px}
+.vdm-r{color:var(--bad,#d3262b);font-weight:700}.vdm-o{color:#c47a00;font-weight:700}.vdm-v{color:var(--good,#237a3b)}
+.ctt.vda-r,.vdans .vda-r{background:#fde2e1;color:#9b1c1c}.ctt.vda-o,.vdans .vda-o{background:#fff1d6;color:#8a5300}.ctt.vda-g,.vdans .vda-g{background:#ececec;color:#444}.vdans .vda-v{background:#e2f0e4;color:#17613a}
+.vdcards{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.vdcard{display:flex;flex-direction:column;align-items:flex-start;min-width:130px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);cursor:pointer;font:inherit;text-align:left}
+.vdcard b{font:800 20px var(--display)}.vdcard span{font-size:12px;color:var(--muted)}.vdcard.vda-r b{color:var(--bad,#d3262b)}.vdcard.vda-o b{color:#c47a00}
+.vdcard.on{border-color:var(--green);box-shadow:0 0 0 2px var(--green) inset}
+.vdtab td{white-space:nowrap}.vdtab td.l{white-space:normal}
+.vdfic{position:fixed;z-index:41;top:50%;left:50%;transform:translate(-50%,-50%);width:min(860px,calc(100vw - 32px));max-height:calc(100vh - 40px);overflow-y:auto;background:var(--surface);color:var(--fg);border-radius:14px;padding:18px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.vdfic .head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.vdfic h3{margin:2px 0 8px;font-size:19px}
+.vdfic .x{border:0;background:var(--sunk);color:var(--fg);border-radius:50%;width:32px;height:32px;font-size:16px;cursor:pointer;flex:none}
+.vdans{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}.vdans div{padding:6px 10px;border-radius:8px;font-size:13px}
+.vdgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.vdsec{border:1px solid var(--line);border-radius:10px;padding:8px 10px}.vdsec h4{margin:0 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--red)}
+.vdsec{min-width:0}.vdsec table{width:100%;min-width:0;table-layout:fixed}.vdsec td{padding:3px 2px;font-size:13px;text-align:right;border:0;white-space:normal;overflow-wrap:anywhere}.vdsec td.l{text-align:left;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -503,6 +521,7 @@ td mark,.ctdet mark{background:#fff1a8;color:#111;border-radius:3px;padding:0 1p
     <button role="tab" data-tab="rayons">Rayons et familles</button>
     <button role="tab" data-tab="articles">Articles</button>
     <button role="tab" data-tab="heures">Heures</button>
+    <button role="tab" data-tab="videor">Videor</button><!-- v31 : base articles de Videor -->
     <!-- v25 : onglet Fiche article retiré : la fiche s'ouvre dans l'onglet en cours (clic sur un article), avec un bouton Retour -->
     <!-- v19 : onglet Top ventes (classement ABC) retiré à son tour (vtAbc gardé) -->
     <!-- v18 : onglet Alertes retiré (à remettre plus tard : vtAlertes est gardé) -->
@@ -516,7 +535,7 @@ td mark,.ctdet mark{background:#fff1a8;color:#111;border-radius:3px;padding:0 1p
 <script>
 (function(){
 "use strict";
-const APP="GESTAT",APP_VERSION=30;
+const APP="GESTAT",APP_VERSION=31;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const eur=new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR",maximumFractionDigits:0});
@@ -1132,12 +1151,195 @@ function exportJson(){return JSON.stringify({app:APP,version:APP_VERSION,exporte
 async function autoBk(){try{if(PC&&window.api.autoBackup)await window.api.autoBackup(exportJson())}catch(e){}}
 if(PC&&window.api.autoBackup){setTimeout(autoBk,60000);setInterval(autoBk,2*3600e3)}
 // ---- rendu ----
-const TABS=[["synth","Synthèse"],["rayons","Rayons et familles"],["articles","Articles"],["heures","Heures"],["controle","Caisse"]];
-function render(){if(!TABS.some(t=>t[0]===S.tab))S.tab="synth";S.vt.vue=S.tab;
+// ===== v31 : onglet VIDEOR — toute la base articles de Videor (demande du gérant, 30/11/2026) =====
+// La tâche Windows du PC Videor (export-demarque.ps1, partie e) écrit chaque jour « articles-videor.json »
+// {v, quand, base, mag, nb, cols:[noms], rows:[[valeurs]]} dans les données de GESTAT (même ligne que ARTICLES-<MAG>-complet.csv).
+// Ce PC l'envoie en ligne (gesmar_ventes, magasin « <mag>.art », par paquets de VID_PAQ articles) ; les autres PC le lisent.
+// Marge = taux de marque HT : (PV HT − PA net) / PV HT. Coef = PV TTC / PA net HT.
+const VID={L:null,mag:"",quand:"",base:"",src:"",t:0,busy:false,etat:"",cols:[]};
+const VID_PAQ=3000,VID_TVA={"1":5.5,"2":20,"3":10,"4":2.1};
+S.vid=(()=>{let o={};try{o=JSON.parse(localStorage.getItem("gestat.vid")||"{}")||{}}catch(e){}
+  const d={vue:"liste",q:"",dep:"",ray:"",fam:"",sf:"",fou:"",tva:"",uni:"",promo:"",der:"actifs",stk:"",prx:"",mmin:"",mmax:"",pmin:"",pmax:"",ano:"",tri:"l",dir:1,lim:200,seuil:15,haut:60,ecart:3,grp:"ray",sel:null};
+  const k=["vue","tri","dir","seuil","haut","ecart","der","grp"];k.forEach(x=>{if(o[x]!=null)d[x]=o[x]});return d})();
+function vidSave(){try{const v=S.vid,o={};["vue","tri","dir","seuil","haut","ecart","der","grp"].forEach(x=>o[x]=v[x]);localStorage.setItem("gestat.vid",JSON.stringify(o))}catch(e){}}
+const vN=x=>{if(x==null||x==="")return null;if(typeof x==="number")return isFinite(x)?x:null;const n=+String(x).replace(/\s/g,"").replace(",",".");return isFinite(n)?n:null};
+const vB=x=>x!=null&&x!==false&&!/^(|0|false|faux|non|n)$/i.test(String(x).trim());
+const vISO=x=>{const m=/^(\d{2})\/(\d{2})\/(\d{4})/.exec(String(x||""));return m?m[3]+"-"+m[2]+"-"+m[1]:""};
+const vDl=iso=>iso?iso.slice(8,10)+"/"+iso.slice(5,7)+"/"+iso.slice(0,4):"—";
+const vE=x=>x==null?"—":eur2.format(x);
+const vPc=x=>x==null||!isFinite(x)?"—":x.toFixed(1).replace(".",",")+" %";
+const vNb=x=>x==null?"—":vtQ(x);
+const vI=n=>Number(n||0).toLocaleString("fr-FR");
+const vTxt=x=>x==null?"":String(x).trim();
+function vidBuild(o,src){const I={};(o.cols||[]).forEach((c,i)=>I[c]=i);const G=(r,n)=>I[n]==null?null:r[I[n]];const L=[];
+  for(const r of o.rows||[]){
+    const pv=vN(G(r,"PV_TTC")),ph=vN(G(r,"PV_HT")),pa=vN(G(r,"PA_NET")),tc=vTxt(G(r,"CODE_TVA")).replace(/^0+(?=\d)/,"");
+    let tx=VID_TVA[tc]??null;if(pv>0&&ph>0){const t=Math.round((pv/ph-1)*1000)/10;if(t>=0&&t<30)tx=t}
+    const pvht=ph>0?ph:(pv!=null&&tx!=null?pv/(1+tx/100):null);
+    const eans=vTxt(G(r,"TOUS_EAN")).split(/\s+/).filter(Boolean),e=vTxt(G(r,"EAN"))||eans[0]||"";if(e&&!eans.includes(e))eans.unshift(e);
+    const a={c:vTxt(G(r,"CODE")),l:vTxt(G(r,"LIBELLE")),e,eans,dep:vTxt(G(r,"DEPARTEMENT")),ray:vTxt(G(r,"RAYON")),fam:vTxt(G(r,"FAMILLE")),sf:vTxt(G(r,"SOUS_FAMILLE")),
+      u:vTxt(G(r,"UNITE")),tc:vTxt(G(r,"CODE_TVA")),tx,pv,pvht,apv:vN(G(r,"ANCIEN_PV_TTC")),pa,pab:vN(G(r,"PA_BRUT")),dt:vISO(G(r,"DATE_TARIF")),pr:vB(G(r,"PROMO")),dr:vB(G(r,"DEREFERENCE")),
+      rf:vTxt(G(r,"REF_FOURNISSEUR")),col:vN(G(r,"COLISAGE")),cf:vTxt(G(r,"CODE_FOURNISSEUR")),f:vTxt(G(r,"FOURNISSEUR")),paf:vN(G(r,"PA_NET_FOURNISSEUR")),pabf:vN(G(r,"PA_BRUT_FOURNISSEUR")),
+      pvc:vN(G(r,"PV_CONSEILLE_TTC")),dpa:vISO(G(r,"DATE_PA")),st:vN(G(r,"STOCK")),pmp:vN(G(r,"PMP")),dap:vN(G(r,"DERNIER_PA")),ddap:vISO(G(r,"DATE_DERNIER_PA")),pertes:vN(G(r,"PERTES")),
+      poids:vN(G(r,"POIDS")),dlc:vN(G(r,"DLC_JOURS")),dcre:vISO(G(r,"DATE_CREATION")),nbf:vN(G(r,"NB_FOURNISSEURS"))};
+    a.m=pvht>0&&pa>0?(pvht-pa)/pvht*100:null;a.coef=pv>0&&pa>0?pv/pa:null;a.mu=pvht!=null&&pa>0?pvht-pa:null;
+    // prix d'achat le plus récent : dernier PA du stock, ou tarif fournisseur (ramené à l'unité s'il est donné au colis)
+    let pf=a.paf;if(pf>0&&pa>0&&a.col>1&&pf>pa*a.col*.6&&pf<pa*a.col*1.6)pf=pf/a.col;a.pfu=pf>0?pf:null;
+    const R=[a.dap,a.pfu].filter(x=>x>0);a.par=R.length?Math.max(...R):null;a.mr=pvht>0&&a.par>0?(pvht-a.par)/pvht*100:null;
+    a.vst=a.st>0?a.st*(a.pmp>0?a.pmp:(pa>0?pa:0)):0;
+    a.s=[a.c,a.l,a.rf,a.f,a.ray,a.fam,a.sf,a.cf].map(FAC.nk).join("|")+"|"+eans.join("|");L.push(a)}
+  VID.L=L;VID.mag=o.mag||S.store;VID.quand=o.quand||"";VID.base=o.base||"";VID.src=src;VID.cols=o.cols||[];VID.etat=""}
+// ---- lecture : fichier de ce PC (PC Videor), sinon la base en ligne ----
+async function vidSync(force,auto){if(VID.busy||!S.store)return;const ok=!!(VID.L&&VID.mag===S.store);if(!force&&ok&&Date.now()-VID.t<30*60000)return;
+  VID.busy=true;let chg=false,o=null;
+  try{if(PC){let t=null;try{t=window.api.load("articles-videor")}catch(e){VID.etat="lecture du fichier impossible ("+(e.message||e)+")"}
+      if(t){try{o=JSON.parse(t)}catch(e){o=null;VID.etat="fichier illisible ("+(e.message||e)+")"}}}
+    if(auto&&!o)return; // démarrage : seulement le PC Videor (envoi en ligne) ; les autres lisent en ligne à l'ouverture de l'onglet
+    if(o&&o.rows&&(o.mag||S.store)===S.store){if(!o.mag)o.mag=S.store;if(o.quand!==VID.quand||!ok){vidBuild(o,"ce PC");chg=true}}
+    else if(vtCfgSb()){const mg=S.store;
+      const z=await vtSb("gesmar_ventes?id=eq."+encodeURIComponent(mg+".art.0")+"&select=q:data->>quand");const q=z&&z[0]&&z[0].q;
+      if(!q){if(!ok)VID.etat="la base articles n'a pas encore été envoyée par le PC Videor"}
+      else if(q!==VID.quand||!ok){const R=await vtSb("gesmar_ventes?magasin=eq."+encodeURIComponent(mg+".art")+"&select=data");
+        const P=(R||[]).map(x=>x.data).filter(d=>d&&d.quand===q).sort((u,w)=>u.i-w.i);
+        if(P.length&&P.length===P[0].n&&mg===S.store){vidBuild({quand:q,mag:mg,base:P[0].base,cols:P[0].cols,rows:[].concat(...P.map(d=>d.rows))},"en ligne");chg=true}
+        else if(!ok)VID.etat="envoi en ligne pas terminé (réessayez dans quelques minutes)"}}
+    else if(!ok)VID.etat=PC?"pas de fichier sur ce PC et base en ligne non réglée":"base en ligne non réglée";
+    VID.t=Date.now()}catch(e){if(!ok)VID.etat="lecture impossible ("+(e.message||e)+")";console.error(e)}finally{VID.busy=false}
+  if(S.tab==="videor"&&(chg||!ok))render();
+  // PC Videor : envoi en ligne pour les autres PC (une fois par fichier), par paquets
+  if(o&&o.rows&&o.mag&&vtCfgSb()&&rawLoad("gestat-art-envoi")!==o.mag+"|"+o.quand){try{const n=Math.max(1,Math.ceil(o.rows.length/VID_PAQ));
+      for(let i=0;i<n;i++){const d={v:o.v||1,quand:o.quand,base:o.base||"",mag:o.mag,i,n,cols:o.cols,rows:o.rows.slice(i*VID_PAQ,(i+1)*VID_PAQ)};
+        await vtSb("gesmar_ventes?on_conflict=id",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify([{id:o.mag+".art."+i,magasin:o.mag+".art",jour:"2000-01-01",data:d,updated_at:new Date().toISOString()}])})}
+      rawSave("gestat-art-envoi",o.mag+"|"+o.quand)}catch(e){console.error("envoi base articles",e)}}}
+if(PC){setTimeout(()=>vidSync(false,true),8000);setInterval(()=>vidSync(false,S.tab!=="videor"),30*60000)}
+// ---- anomalies (seuils réglables dans l'onglet) ----
+function vidAnos(){const v=S.vid,sl=+v.seuil||0,ht=+v.haut||100,ec=(+v.ecart||0)/100;return[
+  {k:"perte",n:"Vendu à perte",d:"prix de vente HT plus bas que le prix d'achat net",c:"r",t:a=>a.m!=null&&a.m<0},
+  {k:"faible",n:"Marge trop faible",d:"taux de marque HT sous "+String(sl).replace(".",",")+" %",c:"r",t:a=>a.m!=null&&a.m>=0&&a.m<sl},
+  {k:"hausse",n:"Achat plus cher que la fiche",d:"dernier prix d'achat ou tarif fournisseur plus cher que le PA net de la fiche (+"+String(v.ecart).replace(".",",")+" %) : la vraie marge est plus faible",c:"r",t:a=>a.pa>0&&a.par>a.pa*(1+ec)},
+  {k:"conseil",n:"Sous le prix conseillé",d:"prix de vente plus bas que le prix conseillé du fournisseur (−"+String(v.ecart).replace(".",",")+" %)",c:"o",t:a=>a.pvc>0&&a.pv>0&&a.pv<a.pvc*(1-ec)},
+  {k:"cher",n:"Bien au-dessus du conseillé",d:"prix de vente plus de 15 % au-dessus du prix conseillé",c:"o",t:a=>a.pvc>0&&a.pv>a.pvc*1.15},
+  {k:"haute",n:"Marge très élevée",d:"taux de marque HT au-dessus de "+String(ht).replace(".",",")+" % (erreur de prix ?)",c:"o",t:a=>a.m!=null&&a.m>ht},
+  {k:"sanspa",n:"Prix d'achat manquant",d:"un prix de vente mais pas de prix d'achat",c:"g",t:a=>a.pv>0&&!(a.pa>0)},
+  {k:"sanspv",n:"Prix de vente manquant",d:"un prix d'achat mais pas de prix de vente",c:"g",t:a=>a.pa>0&&!(a.pv>0)},
+  {k:"stkneg",n:"Stock négatif",d:"stock disponible sous zéro dans Videor",c:"g",t:a=>a.st<0}]}
+// ---- filtres ----
+function vidBase(x){const v=S.vid;return(v.der==="tous"||(v.der==="der"?x.dr:!x.dr))}
+function vidFiltre(sauf){const v=S.vid,L=VID.L||[],qs=String(v.q||"").split(/\s+/).map(FAC.nk).filter(Boolean),AN=vidAnos(),aOn=v.vue==="anom",ak=AN.find(a=>a.k===v.ano);
+  const n=s=>s===""||s==null?null:vN(s),mmin=n(v.mmin),mmax=n(v.mmax),pmin=n(v.pmin),pmax=n(v.pmax),j=d=>{const x=new Date();x.setDate(x.getDate()-d);return x.toISOString().slice(0,10)};
+  const dPx=v.prx&&v.prx!=="chg"?j(+v.prx):"";
+  return L.filter(x=>{if(!vidBase(x))return false;
+    if(qs.length&&!qs.every(w=>x.s.includes(w)))return false;
+    if(sauf!=="dep"&&v.dep&&x.dep!==v.dep)return false;if(sauf!=="ray"&&v.ray&&x.ray!==v.ray)return false;if(sauf!=="fam"&&v.fam&&x.fam!==v.fam)return false;if(sauf!=="sf"&&v.sf&&x.sf!==v.sf)return false;
+    if(sauf!=="fou"&&v.fou&&x.f!==v.fou)return false;if(v.tva&&String(x.tx)!==v.tva)return false;if(v.uni&&x.u!==v.uni)return false;
+    if(v.promo==="oui"&&!x.pr||v.promo==="non"&&x.pr)return false;
+    if(v.stk==="pos"&&!(x.st>0)||v.stk==="zero"&&x.st!==0&&x.st!=null||v.stk==="neg"&&!(x.st<0))return false;
+    if(v.prx==="chg"&&!(x.apv>0&&x.pv>0&&Math.abs(x.apv-x.pv)>.004))return false;if(dPx&&!(x.dt&&x.dt>=dPx))return false;
+    if(mmin!=null&&!(x.m!=null&&x.m>=mmin)||mmax!=null&&!(x.m!=null&&x.m<=mmax))return false;
+    if(pmin!=null&&!(x.pv!=null&&x.pv>=pmin)||pmax!=null&&!(x.pv!=null&&x.pv<=pmax))return false;
+    if(aOn&&sauf!=="ano"){if(ak){if(!ak.t(x))return false}else if(!AN.some(a=>a.t(x)))return false}
+    return true})}
+const VID_TRI={c:(a,b)=>a.c.localeCompare(b.c,"fr",{numeric:true}),l:(a,b)=>a.l.localeCompare(b.l,"fr"),ray:(a,b)=>(a.ray+"|"+a.fam+"|"+a.sf).localeCompare(b.ray+"|"+b.fam+"|"+b.sf,"fr")||a.l.localeCompare(b.l,"fr"),
+  f:(a,b)=>a.f.localeCompare(b.f,"fr")||a.l.localeCompare(b.l,"fr"),dt:(a,b)=>(a.dt||"").localeCompare(b.dt||"")};
+function vidTri(L){const v=S.vid,d=v.dir<0?-1:1,f=VID_TRI[v.tri];
+  if(f)return L.sort((a,b)=>d*f(a,b));const k=v.tri==="ecc"?(a=>a.pvc>0&&a.pv>0?a.pv/a.pvc-1:null):v.tri==="ecr"?(a=>a.mr!=null&&a.m!=null?a.mr-a.m:null):(a=>a[v.tri]);
+  return L.sort((a,b)=>{const x=k(a),y=k(b);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return d*(x-y)})}
+const vidOpts=(L,k)=>[...new Set(L.map(x=>x[k]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"fr"));
+function vidSel(id,f,lab,opts,cur){return `<select data-vdf="${f}" id="${id}"><option value="">${lab}</option>${opts.map(o=>{const[val,txt]=Array.isArray(o)?o:[o,o];return `<option value="${esc(val)}"${String(cur)===String(val)?" selected":""}>${esc(txt)}</option>`}).join("")}</select>`}
+function vidMcl(m){const v=S.vid;return m==null?"vtmut":m<0||m<+v.seuil?"vdm-r":m<+v.seuil+5?"vdm-o":m>+v.haut?"vdm-o":"vdm-v"}
+// ---- affichage ----
+function vVid(){const v=S.vid,ok=!!(VID.L&&VID.mag===S.store);
+  if(!ok&&!VID.busy&&(VID.trm!==S.store||Date.now()-(VID.tr||0)>60000)){VID.trm=S.store;VID.tr=Date.now();setTimeout(()=>vidSync(true),0)}
+  const head=`<div class="vthead"><h2>${esc(storeNom())}</h2><div class="segm vtseg" style="grid-template-columns:1fr 1fr 1fr">${[["liste","Articles"],["anom","Anomalies de prix"],["synth","Par rayon / fournisseur"]].map(x=>`<button data-vd="vue" data-v="${x[0]}" aria-pressed="${v.vue===x[0]}">${x[1]}</button>`).join("")}</div>
+    <span class="vtsub">${ok?`Base Videor du ${esc(vDl(VID.quand.slice(0,10)))} à ${esc(VID.quand.slice(11,16))} · ${vI(VID.L.length)} articles · lue ${esc(VID.src)}`:""}</span>
+    ${ok?`<button class="btn small" data-vd="maj" ${VID.busy?"disabled":""}>Actualiser</button>`:""}</div>`;
+  if(!ok)return head+`<div class="empty-state">${VID.busy||!VID.etat?"Lecture de la base articles de Videor…":`La base articles de Videor n'est pas encore là : ${esc(VID.etat)}.`}
+    <br><small>Elle est écrite chaque matin (vers 8 h) par la tâche « GES - demarque Videor » du PC Videor du magasin (kit démarque + articles du 30/11/2026), dans les données de GESTAT de ce PC. Ce PC l'envoie ensuite en ligne pour les autres.</small></div>`;
+  const AN=vidAnos(),B=VID.L.filter(vidBase),La=v.vue==="anom"?vidFiltre("ano"):null;
+  // listes des filtres en cascade
+  const Ld=vidFiltre("dep"),Lr=vidFiltre("ray"),Lf=vidFiltre("fam"),Ls=vidFiltre("sf"),Lo=vidFiltre("fou");
+  const txs=[...new Set(B.map(x=>x.tx).filter(x=>x!=null))].sort((a,b)=>a-b),uns=vidOpts(B,"u");
+  const nb=(id,f,ph,w)=>`<input id="${id}" data-vdi="${f}" type="text" inputmode="decimal" placeholder="${ph}" value="${esc(v[f])}" style="width:${w||70}px">`;
+  const filt=`<div class="vtbar2"><input id="vdQ" data-vdi="q" type="search" placeholder="Rechercher : libellé, code, code-barres, réf. fournisseur, fournisseur…" value="${esc(v.q)}" autocomplete="off"></div>
+   <div class="vdrow">${vidSel("vdDep","dep","Tous les départements",vidOpts(Ld,"dep"),v.dep)}${vidSel("vdRay","ray","Tous les rayons",vidOpts(Lr,"ray"),v.ray)}${vidSel("vdFam","fam","Toutes les familles",vidOpts(Lf,"fam"),v.fam)}${vidSel("vdSf","sf","Toutes les sous-familles",vidOpts(Ls,"sf"),v.sf)}${vidSel("vdFou","fou","Tous les fournisseurs",vidOpts(Lo,"f"),v.fou)}</div>
+   <div class="vdrow">${vidSel("vdTva","tva","Toutes les TVA",txs.map(t=>[String(t),"TVA "+String(t).replace(".",",")+" %"]),v.tva)}${uns.length>1?vidSel("vdUni","uni","Toutes les unités",uns,v.uni):""}
+    <select data-vdf="der" id="vdDer"><option value="actifs"${v.der==="actifs"?" selected":""}>Articles référencés</option><option value="der"${v.der==="der"?" selected":""}>Déréférencés seulement</option><option value="tous"${v.der==="tous"?" selected":""}>Référencés et déréférencés</option></select>
+    ${vidSel("vdPromo","promo","Promo : tous",[["oui","En promo"],["non","Hors promo"]],v.promo)}
+    ${vidSel("vdStk","stk","Stock : tous",[["pos","En stock"],["zero","Stock à zéro"],["neg","Stock négatif"]],v.stk)}
+    ${vidSel("vdPrx","prx","Prix : tous",[["chg","Prix de vente changé (≠ ancien prix)"],["7","Tarif changé depuis 7 jours"],["30","Tarif changé depuis 30 jours"],["90","Tarif changé depuis 90 jours"]],v.prx)}</div>
+   <div class="vdrow"><span class="lb">Marge</span> de ${nb("vdMmin","mmin","min %")} à ${nb("vdMmax","mmax","max %")} <span class="lb">Prix de vente</span> de ${nb("vdPmin","pmin","min €")} à ${nb("vdPmax","pmax","max €")}
+    <button class="btn small" data-vd="raz">Effacer les filtres</button><button class="btn small" data-vd="exp">Exporter (Excel)</button></div>`;
+  const L=vidTri(vidFiltre());
+  // chiffres clés de la sélection
+  const mg=L.filter(x=>x.m!=null),mo=mg.length?mg.reduce((s,x)=>s+x.m,0)/mg.length:null,ms=mg.map(x=>x.m).sort((a,b)=>a-b),med=ms.length?ms[ms.length>>1]:null;
+  const nAn=v.vue==="anom"?L.length:L.filter(x=>AN.some(a=>a.t(x))).length,vst=L.reduce((s,x)=>s+x.vst,0);
+  const kp=`<div class="grid kpis vtk">${vtK("Articles",vI(L.length),L.length!==B.length?"sur "+vI(B.length)+(v.der==="actifs"?" référencés":""):"")}${vtK("Marge moyenne",vPc(mo),"médiane "+vPc(med)+" · taux de marque HT")}
+   ${vtK("Anomalies de prix",vI(nAn),nAn?"cliquer sur « Anomalies de prix »":"",nAn?"alert":"")}${vtK("Valeur du stock",eur.format(vst),"au PMP (sinon au PA net)")}${vtK("En promo",vI(L.filter(x=>x.pr).length),"")}</div>`;
+  const th=(k,l,c)=>`<th class="${c||""} vtclk${v.tri===k?" vton":""}" data-vd="tri" data-v="${k}">${l}${v.tri===k?(v.dir<0?" ▾":" ▴"):""}</th>`;
+  let body="";
+  if(v.vue==="synth"){const G={},gk=v.grp,lab={ray:"Rayon",fam:"Famille",f:"Fournisseur",dep:"Département"}[gk]||"Rayon";
+    for(const x of L){const k=x[gk]||"(sans)";const g=G[k]||(G[k]={k,n:0,sm:0,nm:0,low:0,neg:0,an:0,vst:0,pr:0});g.n++;if(x.m!=null){g.sm+=x.m;g.nm++;if(x.m<0)g.neg++;else if(x.m<+v.seuil)g.low++}if(AN.some(a=>a.t(x)))g.an++;g.vst+=x.vst;if(x.pr)g.pr++}
+    const R=Object.values(G).sort((a,b)=>b.n-a.n);
+    body=`<div class="panel flush vtg"><div class="band">Par ${lab.toLowerCase()}<span>${[["ray","Rayon"],["fam","Famille"],["f","Fournisseur"],["dep","Département"]].map(x=>`<button class="pillbtn" data-vd="grp" data-v="${x[0]}"${gk===x[0]?' style="background:rgba(255,255,255,.4)"':""}>${x[1]}</button>`).join(" ")}</span></div><div class="scroll"><table><thead><tr><th class="l">${lab}</th><th>Articles</th><th>Marge moyenne</th><th>Marge &lt; ${esc(String(v.seuil).replace(".",","))} %</th><th>À perte</th><th>Anomalies</th><th>En promo</th><th>Valeur du stock</th></tr></thead><tbody>
+     ${R.map(g=>{const m=g.nm?g.sm/g.nm:null;return `<tr class="vtclk" data-vd="go" data-g="${gk}" data-v="${esc(g.k==="(sans)"?"":g.k)}"><td class="l">${esc(g.k)}</td><td>${vI(g.n)}</td><td class="${vidMcl(m)}">${vPc(m)}</td><td>${g.low?`<b class="vdm-r">${g.low}</b>`:"—"}</td><td>${g.neg?`<b class="vdm-r">${g.neg}</b>`:"—"}</td><td>${g.an?vI(g.an):"—"}</td><td>${g.pr?vI(g.pr):"—"}</td><td>${eur.format(g.vst)}</td></tr>`}).join("")}</tbody></table></div></div>`}
+  else{const isA=v.vue==="anom";
+    const cards=isA?`<div class="vdcards">${[{k:"",n:"Toutes les anomalies",d:"au moins un problème",c:""}].concat(AN).map(a=>{const c=a.k?La.filter(x=>a.t(x)).length:La.filter(x=>AN.some(z=>z.t(x))).length;return `<button class="vdcard${v.ano===a.k?" on":""} ${a.c?"vda-"+a.c:""}" data-vd="ano" data-v="${a.k}" title="${esc(a.d)}"><b>${vI(c)}</b><span>${esc(a.n)}</span></button>`}).join("")}</div>
+      <div class="vdrow"><span class="lb">Seuils</span> marge trop faible sous ${nb("vdSeuil","seuil","%",56)} % · marge très élevée au-dessus de ${nb("vdHaut","haut","%",56)} % · écart toléré sur les prix d'achat et le prix conseillé ${nb("vdEcart","ecart","%",50)} %</div>`:"";
+    const rows=L.slice(0,v.lim).map(x=>{const an=AN.filter(a=>a.t(x));
+      return isA?`<tr class="vtclk" data-vd="sel" data-v="${esc(x.c)}"><td class="l vtean">${esc(x.c)}</td><td class="l">${esc(x.l)}${x.pr?' <span class="ctt vda-o">promo</span>':""}${x.dr?' <span class="ctt">déréf.</span>':""}</td><td class="l">${esc(x.f)}</td><td class="l">${an.map(a=>`<span class="ctt vda-${a.c}" title="${esc(a.d)}">${esc(a.n)}</span>`).join(" ")}</td>
+        <td>${vE(x.pa)}</td><td>${x.par>0&&x.pa>0&&Math.abs(x.par-x.pa)>.004?`<b class="${x.par>x.pa?"vdm-r":""}">${vE(x.par)}</b>`:vE(x.par)}</td><td><b>${vE(x.pv)}</b></td><td>${vE(x.pvc)}</td><td class="${vidMcl(x.m)}">${vPc(x.m)}</td><td class="${vidMcl(x.mr)}">${vPc(x.mr)}</td><td>${vNb(x.st)}</td></tr>`
+      :`<tr class="vtclk" data-vd="sel" data-v="${esc(x.c)}"><td class="l vtean">${esc(x.c)}</td><td class="l">${esc(x.l)}${x.pr?' <span class="ctt vda-o">promo</span>':""}${x.dr?' <span class="ctt">déréf.</span>':""}${an.length?` <span class="ctt vda-${an[0].c}" title="${esc(an.map(a=>a.n).join(", "))}">${an.length>1?an.length+" anomalies":esc(an[0].n)}</span>`:""}<div class="vtean">${esc(x.e)}</div></td>
+        <td class="l vtmut">${esc(x.ray)}${x.fam?" › "+esc(x.fam):""}</td><td class="l">${esc(x.f)}</td><td>${vE(x.pa)}</td><td><b>${vE(x.pv)}</b>${x.apv>0&&x.pv>0&&Math.abs(x.apv-x.pv)>.004?`<div class="vtean">avant ${vE(x.apv)}</div>`:""}</td><td class="${vidMcl(x.m)}">${vPc(x.m)}</td><td>${x.coef?x.coef.toFixed(2).replace(".",","):"—"}</td><td>${vNb(x.st)}</td><td>${esc(x.dt?vDl(x.dt):"—")}</td></tr>`}).join("");
+    body=cards+`<div class="panel flush vtg"><div class="scroll"><table class="vdtab"><thead><tr>${th("c","Code","l")}${th("l","Article","l")}${isA?th("f","Fournisseur","l")+`<th class="l">Problème</th>`+th("pa","PA net")+th("par","PA récent")+th("pv","PV TTC")+th("ecc","PV conseillé")+th("m","Marge")+th("mr","Marge réelle")+th("st","Stock")
+       :th("ray","Rayon › famille","l")+th("f","Fournisseur","l")+th("pa","PA net HT")+th("pv","PV TTC")+th("m","Marge")+th("coef","Coef")+th("st","Stock")+th("dt","Tarif du")}</tr></thead><tbody>
+      ${rows||`<tr><td class="l" colspan="11">Aucun article ne correspond.</td></tr>`}</tbody></table></div>
+      ${L.length>v.lim?`<div style="padding:10px;text-align:center"><button class="btn" data-vd="plus">Afficher ${Math.min(500,L.length-v.lim)} de plus (${vI(L.length-v.lim)} restants)</button></div>`:""}</div>`}
+  return head+filt+kp+body+vidFiche()}
+// ---- fiche complète d'un article ----
+function vidFiche(){const c=S.vid.sel;if(c==null)return "";const x=(VID.L||[]).find(a=>a.c===c);if(!x)return "";const AN=vidAnos().filter(a=>a.t(x));
+  const r=(l,val,cls)=>val==null||val===""||val==="—"?"":`<tr><td class="l">${l}</td><td class="${cls||""}">${val}</td></tr>`;
+  const sec=(t,h)=>h?`<div class="vdsec"><h4>${t}</h4><table>${h}</table></div>`:"";
+  return `<div class="overlay" data-vd="close"></div><div class="vdfic" role="dialog" aria-label="Fiche article Videor">
+   <div class="head"><div><div class="vtean">Code Videor ${esc(x.c)}${x.e?" · "+esc(x.e):""}</div><h3>${esc(x.l)}</h3></div><button class="x" data-vd="close" aria-label="Fermer">✕</button></div>
+   ${AN.length?`<div class="vdans">${AN.map(a=>`<div class="vda-${a.c}"><b>${esc(a.n)}</b> : ${esc(a.d)}</div>`).join("")}</div>`:`<div class="vdans"><div class="vda-v">Aucune anomalie de prix.</div></div>`}
+   <div class="vdgrid">
+   ${sec("Prix de vente",r("PV TTC","<b>"+vE(x.pv)+"</b>")+r("PV HT",vE(x.pvht))+r("TVA",x.tx!=null?String(x.tx).replace(".",",")+" %":"")+r("Ancien PV TTC",x.apv>0?vE(x.apv):"")+r("PV conseillé TTC",x.pvc>0?vE(x.pvc)+(x.pv>0?` <span class="vtmut">(${x.pv>=x.pvc?"+":""}${vPc((x.pv/x.pvc-1)*100)})</span>`:""):"")+r("Tarif du",x.dt?vDl(x.dt):"")+r("Promo",x.pr?"oui":"non"))}
+   ${sec("Marge",r("Taux de marque HT",vPc(x.m),vidMcl(x.m))+r("Marge par unité HT",vE(x.mu))+r("Coefficient",x.coef?x.coef.toFixed(2).replace(".",","):"")+r("Marge réelle (PA récent)",x.mr!=null&&x.par!==x.pa?vPc(x.mr):"",vidMcl(x.mr)))}
+   ${sec("Prix d'achat",r("PA net HT (fiche)","<b>"+vE(x.pa)+"</b>")+r("PA brut HT",vE(x.pab))+r("Dernier PA",x.dap>0?vE(x.dap)+(x.ddap?" le "+vDl(x.ddap):""):"")+r("PMP",x.pmp>0?vE(x.pmp):"")+r("Tarif fournisseur net",x.paf>0?vE(x.paf)+(x.pfu&&x.pfu!==x.paf?` <span class="vtmut">(${vE(x.pfu)} à l'unité)</span>`:""):"")+r("Tarif fournisseur brut",x.pabf>0?vE(x.pabf):"")+r("Date du tarif fournisseur",x.dpa?vDl(x.dpa):""))}
+   ${sec("Fournisseur",r("Fournisseur",esc(x.f))+r("Code fournisseur",esc(x.cf))+r("Réf. fournisseur",esc(x.rf))+r("Colisage",x.col!=null?vtQ(x.col):"")+r("Nombre de fournisseurs",x.nbf!=null?vtQ(x.nbf):""))}
+   ${sec("Classement",r("Département",esc(x.dep))+r("Rayon",esc(x.ray))+r("Famille",esc(x.fam))+r("Sous-famille",esc(x.sf))+r("Référencement",x.dr?'<b class="vdm-r">déréférencé</b>':"référencé"))}
+   ${sec("Stock",r("Stock disponible",vNb(x.st))+r("Valeur du stock",x.vst?eur2.format(x.vst):"")+r("Pertes cumulées",x.pertes?vNb(x.pertes):""))}
+   ${sec("Autres",r("Unité",esc(x.u))+r("Code TVA",esc(x.tc))+r("Poids",x.poids?vtQ(x.poids):"")+r("DLC",x.dlc?vtQ(x.dlc)+" jours":"")+r("Créé le",x.dcre?vDl(x.dcre):"")+r("Codes-barres",x.eans.map(esc).join("<br>")))}
+   </div>
+   <div class="row" style="margin-top:12px"><button class="btn primary small" data-vd="ventes" data-v="${esc(x.c)}">Voir les ventes de cet article</button></div></div>`}
+// code de l'article dans les ventes de la caisse : EAN13 sans son dernier chiffre ; article au PLU (0000000000158) = « 158EEEEEEEEE »
+function vidCleVente(x){const e=(x.e||"").replace(/\s/g,"");const p=/^0{5,}(\d{1,6})$/.exec(e);if(p){const q=p[1].replace(/^0+(?=\d)/,"");return q+"E".repeat(Math.max(0,12-q.length))}
+  return fouKey(e.length===13?e.slice(0,12):e)}
+function vidExport(){const L=vidTri(vidFiltre()),AN=vidAnos(),n=x=>x==null?"":String(Math.round(x*100)/100).replace(".",","),t=s=>String(s==null?"":s).replace(/[;\r\n]/g," ");
+  const H=["Code","Libellé","EAN","Département","Rayon","Famille","Sous-famille","Fournisseur","Réf. fournisseur","Colisage","PA net HT","PA brut HT","Dernier PA","PMP","Tarif fournisseur net","PV TTC","PV HT","TVA %","Ancien PV TTC","PV conseillé TTC","Marge % (taux de marque HT)","Coef","Marge réelle %","Stock","Valeur stock","Promo","Déréférencé","Date tarif","Anomalies"];
+  const R=L.map(x=>[x.c,x.l,x.e,x.dep,x.ray,x.fam,x.sf,x.f,x.rf,n(x.col),n(x.pa),n(x.pab),n(x.dap),n(x.pmp),n(x.paf),n(x.pv),n(x.pvht),n(x.tx),n(x.apv),n(x.pvc),n(x.m),n(x.coef),n(x.mr),n(x.st),n(x.vst),x.pr?"oui":"",x.dr?"oui":"",x.dt?vDl(x.dt):"",AN.filter(a=>a.t(x)).map(a=>a.n).join(", ")].map(t).join(";"));
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+[H.join(";")].concat(R).join("\r\n")],{type:"text/csv;charset=utf-8"}));
+  a.download="GESTAT-Videor-"+storeNom().replace(/\s+/g,"-")+"-"+todayISO()+".csv";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast(vI(L.length)+" articles exportés")}
+// ---- actions ----
+document.addEventListener("click",e=>{const b=e.target.closest("[data-vd]");if(!b)return;e.preventDefault();const v=S.vid,k=b.dataset.vd,val=b.dataset.v;
+  if(k==="vue"){v.vue=val;v.lim=200;window.scrollTo(0,0)}else if(k==="tri"){if(v.tri===val)v.dir=-v.dir;else{v.tri=val;v.dir=["l","c","ray","f","m","mr"].includes(val)?1:-1}}
+  else if(k==="plus"){v.lim+=500}else if(k==="ano"){v.ano=val;v.lim=200}else if(k==="sel"){v.sel=val}else if(k==="close"){v.sel=null}
+  else if(k==="grp"){v.grp=val}else if(k==="go"){const g=b.dataset.g;["dep","ray","fam","sf","fou"].forEach(f=>{if(g==="f"?f==="fou":f===g)v[f]=val});if(g==="dep")v.ray=v.fam=v.sf="";if(g==="ray")v.fam=v.sf="";if(g==="fam")v.sf="";v.vue="liste";v.lim=200;window.scrollTo(0,0)}
+  else if(k==="raz"){Object.assign(v,{q:"",dep:"",ray:"",fam:"",sf:"",fou:"",tva:"",uni:"",promo:"",stk:"",prx:"",mmin:"",mmax:"",pmin:"",pmax:"",lim:200})}
+  else if(k==="exp"){vidExport();return}else if(k==="maj"){VID.t=0;vidSync(true).then(()=>{toast("Base articles relue");render()});return}
+  else if(k==="ventes"){const x=(VID.L||[]).find(a=>a.c===val);v.sel=null;if(x){S.tab="articles";S.vt.vue="articles";S.vt.retY=0;S.vt.fic=1;S.vt.art=vidCleVente(x);try{localStorage.setItem("gestat.tab",S.tab)}catch(_){}window.scrollTo(0,0)}}
+  vidSave();render()});
+document.addEventListener("change",e=>{const t=e.target.closest("[data-vdf]");if(!t)return;const v=S.vid,f=t.dataset.vdf;v[f]=t.value;v.lim=200;
+  if(f==="dep")v.ray=v.fam=v.sf="";if(f==="ray")v.fam=v.sf="";if(f==="fam")v.sf="";vidSave();render()});
+document.addEventListener("input",e=>{const t=e.target.closest("[data-vdi]");if(!t)return;S.vid[t.dataset.vdi]=t.value;S.vid.lim=200;clearTimeout(VID.ti);
+  VID.ti=setTimeout(()=>{const id=t.id,p=t.selectionStart;vidSave();render();const n=document.getElementById(id);if(n){n.focus();try{n.setSelectionRange(p,p)}catch(_){}}},350)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.vid.sel!=null&&S.tab==="videor"){S.vid.sel=null;render()}});
+const TABS=[["synth","Synthèse"],["rayons","Rayons et familles"],["articles","Articles"],["heures","Heures"],["videor","Videor"],["controle","Caisse"]];
+function render(){if(!TABS.some(t=>t[0]===S.tab)||(S.tab==="videor"&&document.body.classList.contains("ph")))S.tab="synth";S.vt.vue=S.tab; // v31 : onglet Videor sur PC seulement pour l'instant
   document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===S.tab));
   $("#storeName").textContent=storeNom();$("#gearPas").hidden=!S.majNew;
   const ask=PC&&CAISSE_ICI&&!caCfg().mag?`<div class="gsask"><b>Ce PC a les journées de caisse (Videor ou caisse Casio).</b> De quel magasin est cette caisse ? <button class="btn primary small" data-gs="caisse" data-v="bredis">BREDIS</button> <button class="btn primary small" data-gs="caisse" data-v="clamart">CLAMART</button></div>`:"";
-  $("#app").innerHTML=ask+vVente();renderModal();
+  $("#app").innerHTML=ask+(S.tab==="videor"?vVid():vVente());renderModal();
   // v25 : retour de la fiche article : on revient à l'endroit de la liste où l'on était
   if(S.vt.scrollRet!=null&&VT.load&&VT.load.etat!=="cours"){const y=S.vt.scrollRet;S.vt.scrollRet=null;requestAnimationFrame(()=>window.scrollTo(0,y))}}
 // ===== v3 (programme PC 1.1.0) : caisse Casio du magasin, LECTURE SEULE =====
