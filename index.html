@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>GESTAT</title>
 <script>/* version web : réglages Supabase dans config.js (à côté de index.html). Programme PC : fournis par le programme. Sur fabz91.github.io (téléphone) : code d'accès GT1 commun avec GESTIME / GESMAR. */if(!window.api&&!/github\.io$/.test(location.hostname))document.write('<script src="config.js"><\/script>')</script>
-<meta name="gs-version" content="29">
+<meta name="gs-version" content="30">
 <style>
 /* Layout (repris de GESTIME) : bandeau blanc [icône + titre + magasin ⌂] [logo] [⚙], rangée de 4 grands onglets verts, sélecteur de période, puis cartes coiffées d'un bandeau rouge. */
 :root{
@@ -516,7 +516,7 @@ td mark,.ctdet mark{background:#fff1a8;color:#111;border-radius:3px;padding:0 1p
 <script>
 (function(){
 "use strict";
-const APP="GESTAT",APP_VERSION=29;
+const APP="GESTAT",APP_VERSION=30;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const eur=new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR",maximumFractionDigits:0});
@@ -998,7 +998,8 @@ function vtSynth(A){const R=vtLst(A.ray).sort((u,w)=>w.ca-u.ca),H=vtLst(A.h).fil
 // dans les données de GESTAT. Ce PC l'envoie en ligne (gesmar_ventes, magasin « <mag>.four ») ; les autres PC et le téléphone le lisent.
 const FOU={m:null,f:[],quand:"",mag:"",t:0,busy:false,etat:"lecture…"};
 const fouKey=k=>String(k==null?"":k).trim().replace(/^0+(?=\d{8})/,""); // même nettoyage que les codes des ventes (vtParse)
-function fouBuild(o){const m=new Map();for(const[k,i]of Object.entries(o.m||{})){const n=fouKey(k);if(n&&!m.has(n))m.set(n,i)}FOU.m=m;FOU.f=o.f||[];FOU.quand=o.quand||"";FOU.mag=o.mag||""}
+function fouBuild(o){const m=new Map();for(const[k,i]of Object.entries(o.m||{})){const n=fouKey(k);if(n&&!m.has(n))m.set(n,i);
+    const plu=/^0{5,}(\d{1,6})$/.exec(k);if(plu){const p=plu[1].replace(/^0+(?=\d)/,"");const q=p+"E".repeat(Math.max(0,12-p.length));if(!m.has(q))m.set(q,i)}} /* v30 : article au PLU (0000000000158) = « 158EEEEEEEEE » dans les ventes */FOU.m=m;FOU.f=o.f||[];FOU.quand=o.quand||"";FOU.mag=o.mag||""}
 const fouOk=()=>!!(FOU.m&&FOU.mag===S.store);
 function fouDe(k){if(!fouOk())return "";const i=FOU.m.get(fouKey(k));return i==null?"":(FOU.f[i]||"")}
 async function fouSync(force){if(FOU.busy||!S.store)return;if(!force&&fouOk()&&Date.now()-FOU.t<30*60000)return;FOU.busy=true;let chg=false,o=null;
