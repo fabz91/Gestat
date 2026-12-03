@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>GESTAT</title>
 <script>/* version web : réglages Supabase dans config.js (à côté de index.html). Programme PC : fournis par le programme. Sur fabz91.github.io (téléphone) : code d'accès GT1 commun avec GESTIME / GESMAR. */if(!window.api&&!/github\.io$/.test(location.hostname))document.write('<script src="config.js"><\/script>')</script>
-<meta name="gs-version" content="36">
+<meta name="gs-version" content="37">
 <style>
 /* Layout (repris de GESTIME) : bandeau blanc [icône + titre + magasin ⌂] [logo] [⚙], rangée de 4 grands onglets verts, sélecteur de période, puis cartes coiffées d'un bandeau rouge. */
 :root{
@@ -539,7 +539,7 @@ body.ph .vdfic{width:calc(100vw - 16px);max-height:calc(100vh - 24px);padding:14
 <script>
 (function(){
 "use strict";
-const APP="GESTAT",APP_VERSION=36;
+const APP="GESTAT",APP_VERSION=37;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const eur=new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR",maximumFractionDigits:0});
@@ -1524,7 +1524,7 @@ if(PC&&window.api.updateCheck){let last=0;const auto=()=>{if(Date.now()-last<600
 <script id="ges-bug">
 /* ===== REPORT BUG (03/12/2026) — même code dans GESMAR, GESTIME, GESTAT et GESCOUNT =====
    Bouton tout en haut à droite du bandeau. Clic : liste des problèmes signalés + « Signaler un problème ».
-   Signaler = photo de l'écran -> on entoure à la main (souris ou doigt) -> message -> Envoyer.
+   Signaler = capture de l'écran de l'ordinateur (programme GES 1.0.9+ ; sinon photo de la page) -> on entoure à la main (souris ou doigt) -> message -> Envoyer.
    Rangé dans Supabase, table ges_bugs (script pc/supabase-ges-bugs.sql du dépôt gesmar), commune à tous les logiciels.
    La pastille rouge du bouton = nombre de problèmes « à résoudre » (tous logiciels, tous magasins).
    Branchement : chaque page définit window.GESBUG = {app, conn:async()=>({url,key,tok}), again:async()=>{}} avant ce bloc. */
@@ -1546,7 +1546,7 @@ if(PC&&window.api.updateCheck){let last=0;const auto=()=>{if(Date.now()-last<600
 .gbTb{display:flex;align-items:center;gap:8px;margin:16px 0 8px}.gbTb b{flex:1;font-size:14px;letter-spacing:.04em}
 .gbTb button{padding:5px 10px;font-size:13px}.gbTb button.on{background:#237a3b;color:#fff;border-color:#237a3b}
 .gbIt{display:flex;gap:12px;background:#fff;border:1px solid #dfe2e8;border-left:4px solid #d3262b;border-radius:10px;padding:10px;margin-bottom:8px}
-.gbIt.ok{border-left-color:#237a3b;opacity:.8}.gbIt img{width:150px;height:94px;object-fit:cover;object-position:top left;border-radius:6px;border:1px solid #dfe2e8;cursor:zoom-in;background:#eee;flex:none}
+.gbIt.ok{border-left-color:#237a3b;opacity:.8}.gbIt img{width:150px;height:94px;object-fit:cover;object-position:top left;border-radius:6px;border:1px solid #dfe2e8;cursor:zoom-in;background:#eee;flex:none}.gbIt img[data-g="go"]{cursor:pointer}.gbIt img[data-g="go"]:hover{outline:3px solid #237a3b}
 .gbIt .tx{flex:1;min-width:0}.gbIt .mt{font-size:12px;color:#5b6475;margin-bottom:4px}.gbIt .mt b{color:#237a3b}
 .gbIt .ms{white-space:pre-wrap;word-break:break-word;font-size:14px}.gbIt .ac{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.gbIt .ac button{padding:5px 10px;font-size:13px}
 .gbMu{color:#5b6475;text-align:center;padding:18px 6px}
@@ -1564,6 +1564,12 @@ if(PC&&window.api.updateCheck){let last=0;const auto=()=>{if(Date.now()-last<600
 .gbFt .bt{display:flex;flex-direction:column;gap:6px}.gbMsg{width:100%;font-size:13px;color:#ffd166;min-height:0}
 .gbZm{position:fixed;inset:0;z-index:2147483602;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;cursor:zoom-out;padding:12px}
 .gbZm img{max-width:100%;max-height:100%;box-shadow:0 0 0 2px #fff}
+.gbCard{position:fixed;right:18px;bottom:18px;z-index:2147483590;width:min(380px,calc(100vw - 24px));background:#fff;color:#1d2433;border-radius:12px;border:2px solid #d3262b;box-shadow:0 10px 30px rgba(0,0,0,.3);font:14px system-ui,"Segoe UI",sans-serif;overflow:hidden}
+.gbCard .hd{display:flex;align-items:center;background:#d3262b;color:#fff;font-weight:800;letter-spacing:.05em;padding:8px 12px;font-size:13px}.gbCard .hd button{margin-left:auto;background:transparent;border:0;color:#fff;font-size:18px;cursor:pointer}
+.gbCard .mt{font-size:12px;color:#5b6475;padding:8px 12px 0}.gbCard .mt b{color:#237a3b}.gbCard .wn{margin:6px 12px 0;padding:6px 8px;background:#fff4d6;border-radius:6px;font-size:13px;color:#8a5a00}
+.gbCard .ms{padding:6px 12px;white-space:pre-wrap;word-break:break-word}.gbCard .ac{display:flex;gap:8px;padding:4px 12px 12px}
+.gbCard .ac button{font:inherit;font-size:13px;cursor:pointer;border-radius:8px;border:1px solid #c9cdd6;background:#fff;color:inherit;padding:6px 12px}.gbCard .ac button.p{background:#237a3b;border-color:#237a3b;color:#fff;font-weight:700}
+.gbCard.gbDark{background:#2e3239;color:#e8e9ec}.gbCard.gbDark .ac button{background:#24272d;border-color:#4a505a}.gbCard.gbDark .ac button.p{background:#3fbf3a;color:#10200f}
 .gbToast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:2147483603;background:#237a3b;color:#fff;padding:12px 20px;border-radius:10px;font:600 15px system-ui,"Segoe UI",sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.3)}
 .gbDark .gbBox{background:#24272d;color:#e8e9ec}.gbDark .gbIt{background:#2e3239;border-color:#41464f}.gbDark.gbOv button{background:#2e3239;border-color:#4a505a;color:#e8e9ec}
 .gbDark.gbOv button.p{background:#3fbf3a;border-color:#3fbf3a;color:#10200f}.gbDark .gbIt .mt,.gbDark .gbMu{color:#a8afbb}.gbDark .gbIt .mt b{color:#3fbf3a}
@@ -1600,7 +1606,7 @@ if(PC&&window.api.updateCheck){let last=0;const auto=()=>{if(Date.now()-last<600
   const fdate=s=>{const d=new Date(s);return isNaN(d)?"":d.toLocaleDateString("fr-FR",{weekday:"short",day:"2-digit",month:"2-digit"})+" à "+d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})};
 
   /* --- liste des problèmes signalés --- */
-  let vue="ouvert";
+  let vue="ouvert",rows={};
   function openList(){const o=ov("gbOv");o.id="gbList";
     o.innerHTML='<div class="gbBox" role="dialog" aria-label="Report Bug"><div class="gbHd">'+ICO.replace('<svg','<svg width="22" height="22"')+'<h2>REPORT BUG</h2><button data-g="x" aria-label="Fermer">✕</button></div><div class="gbBd"><button class="r gbNew" data-g="new">📸 Signaler un problème</button><div class="gbTb"><b>PROBLÈMES SIGNALÉS</b><button data-g="v1">À résoudre</button><button data-g="v2">Résolus</button></div><div id="gbL"><div class="gbMu">Chargement…</div></div></div></div>';
     o.addEventListener("click",onList);const k=e=>{if(e.key==="Escape"&&document.contains(o)&&!$(".gbZm")){o.remove();document.removeEventListener("keydown",k)}};document.addEventListener("keydown",k);
@@ -1608,10 +1614,10 @@ if(PC&&window.api.updateCheck){let last=0;const auto=()=>{if(Date.now()-last<600
   async function fill(){const L=$("#gbL");if(!L)return;
     document.querySelectorAll('#gbList [data-g="v1"],#gbList [data-g="v2"]').forEach(b=>b.classList.toggle("on",(b.dataset.g==="v1")===(vue==="ouvert")));
     try{const c=await A.conn();if(c&&!c.tok){L.innerHTML='<div class="gbMu">Pour voir la liste, connectez-vous au logiciel (identifiant G20).<br>Vous pouvez quand même signaler un problème avec le bouton rouge.</div>';return}}catch(e){}
-    let a;try{a=await req(T+"?select=id,cree,app,magasin,auteur,message,statut,resolu,mini&statut=eq."+vue+"&order=cree.desc&limit=200")}
+    let a;try{a=await req(T+"?select=id,cree,app,magasin,auteur,message,page,statut,resolu,mini&statut=eq."+vue+"&order=cree.desc&limit=200")}
     catch(e){L.innerHTML='<div class="gbMu">'+esc(errTxt(e))+'</div>';return}
-    if(vue==="ouvert")badge(a.length);
-    L.innerHTML=a.length?a.map(b=>'<div class="gbIt'+(b.statut==="ouvert"?"":" ok")+'" data-id="'+esc(b.id)+'">'+(b.mini?'<img alt="Capture" data-g="zoom" src="'+esc(b.mini)+'">':"")+
+    if(vue==="ouvert")badge(a.length);rows={};a.forEach(b=>rows[b.id]=b);
+    L.innerHTML=a.length?a.map(b=>'<div class="gbIt'+(b.statut==="ouvert"?"":" ok")+'" data-id="'+esc(b.id)+'">'+(b.mini?'<img alt="Capture" data-g="'+(b.statut==="ouvert"?"go":"zoom")+'" title="'+(b.statut==="ouvert"?"Aller à la page du problème":"Voir la capture")+'" src="'+esc(b.mini)+'">':"")+
       '<div class="tx"><div class="mt"><b>'+esc(b.app)+'</b>'+(b.magasin?" · "+esc(b.magasin):"")+" · "+esc(fdate(b.cree))+(b.auteur?" · par "+esc(b.auteur):"")+(b.resolu?" · résolu le "+esc(fdate(b.resolu)):"")+'</div>'+
       '<div class="ms">'+(esc(b.message)||"<i>(pas de message)</i>")+'</div><div class="ac">'+(b.mini?'<button data-g="zoom">🔍 Voir la capture</button>':"")+
       (b.statut==="ouvert"?'<button class="p" data-g="ok">✓ Résolu</button>':'<button data-g="re">↺ À résoudre</button><button data-g="del">🗑 Supprimer</button>')+'</div></div></div>').join("")
@@ -1621,6 +1627,7 @@ if(PC&&window.api.updateCheck){let last=0;const auto=()=>{if(Date.now()-last<600
     if(g==="x"){o.remove();return}
     if(g==="new"){o.remove();startReport();return}
     if(g==="v1"||g==="v2"){vue=g==="v1"?"ouvert":"resolu";fill();return}
+    if(g==="go"){o.remove();goTo(rows[id]);return}
     if(g==="zoom"){b.disabled=true;try{const a=await req(T+"?id=eq."+encodeURIComponent(id)+"&select=image");if(a&&a[0]&&a[0].image)zoom(a[0].image)}catch(x){alert(errTxt(x))}b.disabled=false;return}
     if(g==="del"&&!b.dataset.sure){b.dataset.sure=1;b.textContent="Confirmer la suppression ?";setTimeout(()=>{if(document.contains(b)){delete b.dataset.sure;b.textContent="🗑 Supprimer"}},4000);return}
     b.disabled=true;
@@ -1629,6 +1636,45 @@ if(PC&&window.api.updateCheck){let last=0;const auto=()=>{if(Date.now()-last<600
       if(g==="del")await req(T+"?id=eq."+encodeURIComponent(id),{method:"DELETE",headers:{Prefer:"return=minimal"}});
       await fill();if(g!=="ok"||vue!=="ouvert")count()}
     catch(x){b.disabled=false;alert(errTxt(x))}}
+
+
+  /* --- clic sur la capture d'un report à résoudre : on va directement à la page du problème --- */
+  const SEL="id,cree,app,magasin,auteur,message,page,statut";
+  const norm=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z]/g,"");
+  const WEB={GESMAR:"../gesmar/",GESTIME:"../gestime/",GESTAT:"../Gestat/"};
+  function selectTab(p){const k=norm(p);if(!k)return false;
+    const L=[...document.querySelectorAll('[role="tab"],nav button,.tabs button,header~nav button')].filter(b=>b.offsetParent!==null||b.getClientRects().length);
+    const b=L.find(x=>norm(x.textContent)===k)||L.find(x=>{const t=norm(x.textContent);return t&&(t.startsWith(k)||k.startsWith(t))});
+    if(b){b.click();return true}return false}
+  function swGes(app){ // programme GES sur PC : on passe par la fenêtre « changer de logiciel »
+    const ic=document.querySelector("header.top .appico, .top .brand .bi");if(!ic)return false;
+    const id=app.toLowerCase(),find=()=>{for(const h of document.querySelectorAll("body *")){const r=h.shadowRoot;if(!r)continue;const b=r.querySelector('.app[data-id="'+id+'"]');if(b)return b}return null};
+    let b=find();if(!b){ic.click();b=find()}if(!b)return false;b.click();return true}
+  async function goTo(b){if(!b)return;
+    if(b.app===A.app){selectTab(b.page);setTimeout(()=>card(b),150);return}
+    try{await req(T+"?id=eq."+encodeURIComponent(b.id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({ouvrir:new Date().toISOString()})})}catch(e){}
+    if(window.api){if(!swGes(b.app))alert("Ouvrez "+b.app+" pour voir ce problème.");return}
+    if(WEB[b.app]){location.href=WEB[b.app]+"#gesbug="+encodeURIComponent(b.id);return}
+    alert(b.app+" ne s’ouvre que sur le PC : ouvrez-le là-bas pour voir ce problème.")}
+  function card(b){let c=document.getElementById("gbCard");if(c)c.remove();c=document.createElement("div");c.id="gbCard";c.className="gbCard"+(dark()?" gbDark":"");
+    const sh=shop(),autre=b.magasin&&sh&&norm(b.magasin)!==norm(sh);
+    c.innerHTML='<div class="hd">🐞 PROBLÈME SIGNALÉ<button data-c="x" aria-label="Fermer">✕</button></div><div class="mt"><b>'+esc(b.app)+'</b>'+(b.page?" · "+esc(b.page):"")+(b.magasin?" · "+esc(b.magasin):"")+" · "+esc(fdate(b.cree))+(b.auteur?" · par "+esc(b.auteur):"")+'</div>'+
+      (autre?'<div class="wn">⚠ Signalé pour '+esc(b.magasin)+' : vous êtes sur '+esc(sh)+'.</div>':"")+'<div class="ms">'+(esc(b.message)||"<i>(pas de message)</i>")+'</div><div class="ac"><button data-c="zoom">🔍 Voir la capture</button><button class="p" data-c="ok">✓ Résolu</button></div>';
+    c.addEventListener("click",async e=>{const x=e.target.closest("[data-c]");if(!x)return;const k=x.dataset.c;
+      if(k==="x"){c.remove();return}
+      x.disabled=true;try{if(k==="zoom"){const a=await req(T+"?id=eq."+encodeURIComponent(b.id)+"&select=image");if(a&&a[0]&&a[0].image)zoom(a[0].image)}
+        if(k==="ok"){await req(T+"?id=eq."+encodeURIComponent(b.id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({statut:"resolu",resolu:new Date().toISOString()})});c.remove();toast("✓ Marqué comme résolu");count()}}
+      catch(er){alert(errTxt(er))}x.disabled=false});
+    document.body.appendChild(c)}
+  async function openId(id){try{const a=await req(T+"?id=eq."+encodeURIComponent(id)+"&select="+SEL);if(a&&a[0])goTo(a[0])}catch(e){}}
+  // arrivée depuis un autre logiciel : par l'adresse (téléphone) ou par la base (programme GES sur PC)
+  let noCol=false;
+  async function pending(){if(noCol)return;try{const c=await A.conn();if(!c||!c.tok)return;
+      const a=await req(T+"?app=eq."+encodeURIComponent(A.app)+"&statut=eq.ouvert&ouvrir=gt."+encodeURIComponent(new Date(Date.now()-90000).toISOString())+"&select="+SEL+"&order=ouvrir.desc&limit=1");
+      if(a&&a[0]){await req(T+"?id=eq."+encodeURIComponent(a[0].id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({ouvrir:null})}).catch(()=>{});goTo(a[0])}}
+    catch(e){if(e.st===400)noCol=true}}
+  setTimeout(()=>{const m=/[#&]gesbug=([^&]+)/.exec(location.hash);if(m){history.replaceState(null,"",location.pathname+location.search);openId(decodeURIComponent(m[1]))}else pending()},2500);
+  window.addEventListener("focus",()=>setTimeout(pending,300));
 
   /* --- photo de l'écran (dessinée par la page elle-même : rien à installer) --- */
   function imgData(img){try{const c=document.createElement("canvas");c.width=img.naturalWidth;c.height=img.naturalHeight;if(!c.width)return null;c.getContext("2d").drawImage(img,0,0);return c.toDataURL()}catch(e){return null}}
@@ -1665,11 +1711,14 @@ if(PC&&window.api.updateCheck){let last=0;const auto=()=>{if(Date.now()-last<600
   function pickPhoto(){return new Promise(ok=>{const i=document.createElement("input");i.type="file";i.accept="image/*";i.style.display="none";document.body.appendChild(i);
     i.onchange=()=>{const f=i.files&&i.files[0];i.remove();if(!f)return ok(null);const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,1800/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c)};im.onerror=()=>ok(null);im.src=u};i.click()})}
 
+  function toCanvas(u){return new Promise((ok,ko)=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext("2d").drawImage(im,0,0);ok(c)};im.onerror=()=>ko(new Error("img"));im.src=u})}
   let busy=false;
   async function startReport(){
     if(busy)return;busy=true;let c=null;
     await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
-    try{c=await shot()}catch(e){c=null}
+    // PC (programme GES 1.0.9 et plus) : vraie capture de l'écran de l'ordinateur ; sinon reconstitution de la page
+    if(typeof window.gesEcran==="function"){try{await new Promise(r=>setTimeout(r,250));const u=await window.gesEcran();if(u)c=await toCanvas(u)}catch(e){c=null}}
+    if(!c){try{c=await shot()}catch(e){c=null}}
     busy=false;editor(c)}
 
   /* --- dessin à la main + message --- */
