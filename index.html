@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>GESTAT</title>
 <script>/* version web : réglages Supabase dans config.js (à côté de index.html). Programme PC : fournis par le programme. Sur fabz91.github.io (téléphone) : code d'accès GT1 commun avec GESTIME / GESMAR. */if(!window.api&&!/github\.io$/.test(location.hostname))document.write('<script src="config.js"><\/script>')</script>
-<meta name="gs-version" content="45">
+<meta name="gs-version" content="46">
 <style>
 /* Layout (repris de GESTIME) : bandeau blanc [icône + titre + magasin ⌂] [logo] [⚙], rangée de 4 grands onglets verts, sélecteur de période, puis cartes coiffées d'un bandeau rouge. */
 :root{
@@ -542,7 +542,7 @@ body.ph .vdfic{width:calc(100vw - 16px);max-height:calc(100vh - 24px);padding:14
 <script>
 (function(){
 "use strict";
-const APP="GESTAT",APP_VERSION=45;
+const APP="GESTAT",APP_VERSION=46;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const eur=new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR",maximumFractionDigits:0});
@@ -1167,7 +1167,7 @@ if(PC&&window.api.autoBackup){setTimeout(autoBk,60000);setInterval(autoBk,2*3600
 const VID={L:null,mag:"",quand:"",base:"",src:"",t:0,busy:false,etat:"",cols:[]};
 const VID_PAQ=3000,VID_TVA={"1":5.5,"2":20,"3":10,"4":2.1};
 S.vid=(()=>{let o={};try{o=JSON.parse(localStorage.getItem("gestat.vid")||"{}")||{}}catch(e){}
-  const d={vue:"liste",q:"",dep:"",ray:"",fam:"",sf:"",fou:"",tva:"",uni:"",promo:"",der:"actifs",stk:"",prx:"",mmin:"",mmax:"",pmin:"",pmax:"",ano:"",tri:"l",dir:1,lim:200,seuil:15,haut:60,ecart:3,grp:"ray",sel:null};
+  const d={vte:"",nv:"",vue:"liste",q:"",dep:"",ray:"",fam:"",sf:"",fou:"",tva:"",uni:"",promo:"",der:"actifs",stk:"",prx:"",mmin:"",mmax:"",pmin:"",pmax:"",ano:"",tri:"l",dir:1,lim:200,seuil:15,haut:60,ecart:3,grp:"ray",sel:null};
   d.per="90";const k=["vue","tri","dir","seuil","haut","ecart","grp","per"];k.forEach(x=>{if(o[x]!=null)d[x]=o[x]});if(d.grp==="dep")d.grp="ray";return d})(); // v33 : filtres département, TVA, unité, référencement, promo, stock, prix retirés (articles référencés seulement)
 function vidSave(){try{const v=S.vid,o={};["vue","tri","dir","seuil","haut","ecart","der","grp","per"].forEach(x=>o[x]=v[x]);localStorage.setItem("gestat.vid",JSON.stringify(o))}catch(e){}}
 // v32 : seuils de marge PAR RAYON (demande du gérant), communs aux deux magasins, gardés en ligne (gesmar_ventes, id « gestat.vdseuils »)
@@ -1267,7 +1267,8 @@ function vidAnos0(){const v=S.vid,sl=+String(VSR.def).replace(",",".")||0,nR=Obj
   {k:"haute",n:"Marge très élevée",d:"taux de marque HT au-dessus de "+String(ht).replace(".",",")+" % (erreur de prix ?)",c:"o",t:a=>a.m!=null&&a.m>ht}]} // v44 : plus de « prix d'achat manquant » ni « prix de vente manquant » ; v38 : plus d'anomalie « stock négatif » (stocks Videor pas à jour)
 // ---- filtres ----
 // v45 : dans TOUT l'onglet Videor : sans le fournisseur FRUITS ET LEGUMES, et (dès que les ventes sont lues) seulement les articles vendus sur un an
-function vidBase(x){const v=S.vid;if(vidFL(x))return false;if(vidVok()&&!(x.vq>0))return false;return(v.der==="tous"||(v.der==="der"?x.dr:!x.dr))}
+// v46 : sauf la vue Articles, qui montre TOUTE la base Videor (consultation)
+function vidBase(x){const v=S.vid;if(v.vue!=="liste"){if(vidFL(x))return false;if(vidVok()&&!(x.vq>0))return false}return(v.der==="tous"||(v.der==="der"?x.dr:!x.dr))}
 function vidFiltre(sauf){const v=S.vid,L=VID.L||[],qs=String(v.q||"").split(/\s+/).map(FAC.nk).filter(Boolean),AN=vidAnos(),aOn=v.vue==="anom",ak=AN.find(a=>a.k===v.ano);
   const n=s=>s===""||s==null?null:vN(s),mmin=n(v.mmin),mmax=n(v.mmax),pmin=n(v.pmin),pmax=n(v.pmax),j=d=>{const x=new Date();x.setDate(x.getDate()-d);return x.toISOString().slice(0,10)};
   const dPx=v.prx&&v.prx!=="chg"?j(+v.prx):"";
@@ -1280,6 +1281,7 @@ function vidFiltre(sauf){const v=S.vid,L=VID.L||[],qs=String(v.q||"").split(/\s+
     if(v.prx==="chg"&&!(x.apv>0&&x.pv>0&&Math.abs(x.apv-x.pv)>.004))return false;if(dPx&&!(x.dt&&x.dt>=dPx))return false;
     if(mmin!=null&&!(x.m!=null&&x.m>=mmin)||mmax!=null&&!(x.m!=null&&x.m<=mmax))return false;
     if(pmin!=null&&!(x.pv!=null&&x.pv>=pmin)||pmax!=null&&!(x.pv!=null&&x.pv<=pmax))return false;
+    if(v.vue==="liste"){if(v.vte==="oui"&&!(x.vq>0)||v.vte==="non"&&x.vq>0)return false;if(v.nv&&!(x.dcre&&x.dcre>=j(+v.nv)))return false} // v46 : filtres de la vue Articles
     if(v.vue==="rond"){if(!vidRond(x))return false;vidRondCalc(x)} // v40 : seulement les articles vendus sur 12 mois
     if(aOn&&sauf!=="ano"){if(ak){if(!ak.t(x))return false}else if(!AN.some(a=>a.t(x)))return false}
     return true})}
@@ -1293,6 +1295,12 @@ function vidSel(id,f,lab,opts,cur){return `<select data-vdf="${f}" id="${id}"><o
 function vidMcl(m,sl){const v=S.vid;if(sl==null)sl=vidSeuil(null);return m==null?"vtmut":m<0||m<sl?"vdm-r":m<sl+5?"vdm-o":m>+v.haut?"vdm-o":"vdm-v"}
 // v43 : le fournisseur « FRUITS ET LEGUMES » n'est pas montré dans Prix magique ni dans Anomalies de prix (demande du gérant)
 const vidFL=x=>/FRUITS?\W*(ET|&)?\W*LEGUMES?/.test(String(x.f||"").toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""));
+// v46 : pastilles d'information de la vue Articles (plus d'anomalies ici)
+function vidInfoB(x,VO){const b=[],d90=vtAdd(todayISO(),-90);
+  if(x.dcre&&x.dcre>=d90)b.push(`<span class="ctt vda-v" title="créé dans Videor le ${esc(vDl(x.dcre))}">nouveau</span>`);
+  if(x.apv>0&&x.pv>0&&Math.abs(x.apv-x.pv)>.004)b.push(`<span class="ctt" title="ancien prix ${esc(vE(x.apv))}">prix ${x.pv>x.apv?"en hausse":"en baisse"}</span>`);
+  if(VO&&!(x.vq>0))b.push(`<span class="ctt" title="aucune vente en caisse sur les 12 derniers mois">jamais vendu</span>`);
+  return b.length?" "+b.join(" "):""}
 // v39 : PRIX RONDS — PV TTC qui dépasse l'euro de 1 à 4 centimes (1,04 ; 2,02…) : à passer au prix magique juste en dessous (0,99 ; 1,99…)
 const vidRond=x=>{if(!(x.pv>=1))return false;const c=Math.round(x.pv*100)%100;return c>=1&&c<=4};
 function vidRondCalc(x){if(x.pm!=null)return;x.pm=Math.round((Math.floor(Math.round(x.pv*100)/100)-.01)*100)/100;x.rc=Math.round((x.pv-x.pm)*100);
@@ -1304,8 +1312,8 @@ function vidPrintGo(html){let z=document.getElementById("vdPrint");if(!z){z=docu
   window.addEventListener("afterprint",fin);setTimeout(()=>{window.print();setTimeout(fin,60000)},30)}
 function vidPrintSub(n){const v=S.vid,f=[v.q&&"« "+v.q+" »",v.ray,v.fam,v.sf,v.fou].filter(Boolean).join(" · ");return `<div class="s">${esc(vDl(todayISO()))}${n!=null?" · "+vI(n)+" article"+(n>1?"s":""):""}${vidVok()?" · ventes sur un an":""} · sans le fournisseur Fruits et légumes${f?" · "+esc(f):""}</div>`}
 // v45 : imprimer la liste des articles (toute la liste filtrée, dans l'ordre affiché)
-function vidImprimerArticles(){const L=vidTri(vidFiltre()),VO=vidVok();
-  vidPrintGo(`<h1>Articles — ${esc(storeNom())}</h1>${vidPrintSub(L.length)}<table><thead><tr><th>Code</th><th>Code-barres</th><th>Article</th><th>Rayon › famille</th><th>Fournisseur</th><th>PA net HT</th><th>PV TTC</th><th>Marge</th>${VO?"<th>Vendus</th><th>CA TTC</th><th>Marge €</th>":""}</tr></thead><tbody>
+function vidImprimerArticles(){const L=vidTri(vidFiltre()),VO=vidVok(),v=S.vid,f=[v.q&&"« "+v.q+" »",v.ray,v.fam,v.sf,v.fou,v.vte==="oui"&&"vendus sur un an",v.vte==="non"&&"jamais vendus sur un an",v.nv&&"créés depuis "+v.nv+" jours"].filter(Boolean).join(" · ");
+  vidPrintGo(`<h1>Articles — ${esc(storeNom())}</h1><div class="s">${esc(vDl(todayISO()))} · ${vI(L.length)} article${L.length>1?"s":""} · base Videor${VO?" · ventes sur un an":""}${f?" · "+esc(f):""}</div><table><thead><tr><th>Code</th><th>Code-barres</th><th>Article</th><th>Rayon › famille</th><th>Fournisseur</th><th>PA net HT</th><th>PV TTC</th><th>Marge</th>${VO?"<th>Vendus</th><th>CA TTC</th><th>Marge €</th>":""}</tr></thead><tbody>
    ${L.map(x=>`<tr><td>${esc(x.c)}</td><td>${esc(x.e)}</td><td><b>${esc(x.l)}</b></td><td>${esc(x.ray)}${x.fam?" › "+esc(x.fam):""}</td><td>${esc(x.f)}</td><td class="n">${vE(x.pa)}</td><td class="n"><b>${vE(x.pv)}</b></td><td class="n">${vPc(x.m)}</td>${VO?`<td class="n">${vNb(x.vq)}</td><td class="n">${x.vca?eur.format(x.vca):"—"}</td><td class="n">${x.vmg!=null?eur.format(x.vmg):"—"}</td>`:""}</tr>`).join("")}</tbody></table>`)}
 // v45 : imprimer le tableau Par rayon / famille / fournisseur tel qu'il est affiché
 function vidImprimerSynth(){const t=document.querySelector("#vdSynth table");if(!t)return;const c=t.cloneNode(true);c.querySelectorAll("input,button").forEach(e=>e.remove());c.querySelectorAll("[class]").forEach(e=>{if(e.tagName==="TD"&&e!==e.parentNode.firstElementChild)e.className="n";else e.removeAttribute("class")});
@@ -1342,7 +1350,7 @@ function vVid(){if(document.body.classList.contains("ph"))return vVidPh();const 
   const Lr=vidFiltre("ray"),Lf=vidFiltre("fam"),Ls=vidFiltre("sf"),Lo=vidFiltre("fou");
   const nb=(id,f,ph,w)=>`<input id="${id}" data-vdi="${f}" type="text" inputmode="decimal" placeholder="${ph}" value="${esc(v[f])}" style="width:${w||70}px">`;
   const filt=`<div class="vtbar2"><input id="vdQ" data-vdi="q" type="search" placeholder="Rechercher : libellé, code, code-barres, réf. fournisseur, fournisseur…" value="${esc(v.q)}" autocomplete="off"></div>
-   <div class="vdrow">${vidSel("vdRay","ray","Tous les rayons",vidOpts(Lr,"ray"),v.ray)}${vidSel("vdFam","fam","Toutes les familles",vidOpts(Lf,"fam"),v.fam)}${vidSel("vdSf","sf","Toutes les sous-familles",vidOpts(Ls,"sf"),v.sf)}${vidSel("vdFou","fou","Tous les fournisseurs",vidOpts(Lo,"f"),v.fou)}</div>`;
+   <div class="vdrow">${vidSel("vdRay","ray","Tous les rayons",vidOpts(Lr,"ray"),v.ray)}${vidSel("vdFam","fam","Toutes les familles",vidOpts(Lf,"fam"),v.fam)}${vidSel("vdSf","sf","Toutes les sous-familles",vidOpts(Ls,"sf"),v.sf)}${vidSel("vdFou","fou","Tous les fournisseurs",vidOpts(Lo,"f"),v.fou)}${v.vue==="liste"?vidSel("vdVte","vte","Vendus ou non (un an)",[["oui","Vendus sur un an"],["non","Jamais vendus sur un an"]],v.vte)+vidSel("vdNv","nv","Toutes les dates de création",[["30","Créés depuis 30 jours"],["90","Créés depuis 3 mois"],["365","Créés depuis 1 an"]],v.nv):""}</div>`;
   vidVentes();vidLier();const VO=vidVok(),Vp=VID.V;
   const L=vidTri(vidFiltre());
   // chiffres clés de la sélection
@@ -1369,13 +1377,16 @@ function vVid(){if(document.body.classList.contains("ph"))return vVidPh();const 
         <td>${vE(x.pa)}</td><td><b class="vdm-r">${vE(x.pv)}</b></td><td><b class="vdm-v">${vE(x.pm)}</b></td><td>−${x.rc} ct</td><td class="${vidMcl(x.m,vidSeuil(x))}">${vPc(x.m)}</td><td class="${vidMcl(x.m2,vidSeuil(x))}">${vPc(x.m2)}</td>${VO?`<td>${vNb(x.vq)}</td><td>${x.vq>0?eur2.format(vidRondV(x)):"—"}</td>`:""}</tr>`;
       return isA?`<tr class="vtclk" data-vd="sel" data-v="${esc(x.c)}"><td class="l vtean">${esc(x.c)}</td><td class="l">${esc(x.l)}${vidPromoB(x)}${x.dr?' <span class="ctt">déréf.</span>':""}</td><td class="l">${esc(x.f)}</td><td class="l">${an.map(a=>`<span class="ctt vda-${a.c}" title="${esc(a.d)}">${esc(a.n)}</span>`).join(" ")}</td>
         <td>${vE(x.pa)}</td><td>${x.par>0&&x.pa>0&&Math.abs(x.par-x.pa)>.004?`<b class="${x.par>x.pa?"vdm-r":""}">${vE(x.par)}</b>`:vE(x.par)}</td><td><b>${vE(x.pv)}</b></td><td>${vE(x.pvc)}</td><td class="${vidMcl(x.m,vidSeuil(x))}">${vPc(x.m)}</td><td class="${vidMcl(x.mr,vidSeuil(x))}">${vPc(x.mr)}</td>${VO?`<td>${vNb(x.vq)}</td><td>${vidImp(x)>=.5?`<b class="vdm-r">${eur2.format(vidImp(x))}</b>`:"—"}</td>`:""}</tr>`
-      :`<tr class="vtclk" data-vd="sel" data-v="${esc(x.c)}"><td class="l vtean">${esc(x.c)}</td><td class="l">${esc(x.l)}${vidPromoB(x)}${x.dr?' <span class="ctt">déréf.</span>':""}${an.length?` <span class="ctt vda-${an[0].c}" title="${esc(an.map(a=>a.n).join(", "))}">${an.length>1?an.length+" anomalies":esc(an[0].n)}</span>`:""}<div class="vtean">${esc(x.e)}</div></td>
+      :`<tr class="vtclk" data-vd="sel" data-v="${esc(x.c)}"><td class="l vtean">${esc(x.c)}</td><td class="l">${esc(x.l)}${vidPromoB(x)}${x.dr?' <span class="ctt">déréf.</span>':""}${vidInfoB(x,VO)}<div class="vtean">${esc(x.e)}</div></td>
         <td class="l vtmut">${esc(x.ray)}${x.fam?" › "+esc(x.fam):""}</td><td class="l">${esc(x.f)}</td><td>${vE(x.pa)}</td><td><b>${vE(x.pv)}</b>${x.apv>0&&x.pv>0&&Math.abs(x.apv-x.pv)>.004?`<div class="vtean">avant ${vE(x.apv)}</div>`:""}</td><td class="${vidMcl(x.m,vidSeuil(x))}">${vPc(x.m)}</td><td>${x.coef?x.coef.toFixed(2).replace(".",","):"—"}</td>${VO?`<td>${vNb(x.vq)}</td><td>${x.vca?eur.format(x.vca):"—"}</td><td>${x.vmg!=null?eur.format(x.vmg):"—"}</td>`:""}<td>${esc(x.dt?vDl(x.dt):"—")}</td></tr>`}).join("");
     body=cards+`<div class="vdrow" style="justify-content:flex-end"><button class="btn" data-vd="${isR?"prnrond":isA?"prnano":"prnart"}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="vertical-align:-3px"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg> Imprimer la liste</button></div>`+`<div class="panel flush vtg"><div class="scroll"><table class="vdtab"><thead><tr>${th("c","Code","l")}${th("l","Article","l")}${isR?th("f","Fournisseur","l")+th("pa","PA net HT")+th("pv","PV TTC")+th("pm","Prix magique")+th("rc","Baisse")+th("m","Marge")+th("m2","Marge au prix magique")+(VO?th("vq","Vendus")+th("rdv","Écart sur les ventes"):""):isA?th("f","Fournisseur","l")+`<th class="l">Problème</th>`+th("pa","PA net")+th("par","PA récent")+th("pv","PV TTC")+th("ecc","PV conseillé")+th("m","Marge")+th("mr","Marge réelle")+(VO?th("vq","Vendus")+th("imp","Manque à gagner"):"")
        :th("ray","Rayon › famille","l")+th("f","Fournisseur","l")+th("pa","PA net HT")+th("pv","PV TTC")+th("m","Marge")+th("coef","Coef")+(VO?th("vq","Vendus")+th("vca","CA TTC")+th("vmg","Marge €"):"")+th("dt","Tarif du")}</tr></thead><tbody>
       ${rows||`<tr><td class="l" colspan="14">${isA&&!VO?(Vp&&Vp.etat==="err"?"Ventes illisibles : "+esc(Vp.err||""):"Lecture des ventes des 12 derniers mois…"):isR?(VO?"Aucun prix à passer au prix magique parmi les articles vendus sur 12 mois 👍":Vp&&Vp.etat==="err"?"Ventes illisibles : "+esc(Vp.err||""):"Lecture des ventes des 12 derniers mois…"):"Aucun article ne correspond."}</td></tr>`}</tbody></table></div>
       ${L.length>v.lim?`<div style="padding:10px;text-align:center"><button class="btn" data-vd="plus">Afficher ${Math.min(500,L.length-v.lim)} de plus (${vI(L.length-v.lim)} restants)</button></div>`:""}</div>`}
-  return head+filt+(v.vue==="rond"?kpR:kp)+body+vidFiche()}
+  const d90=vtAdd(todayISO(),-90),nVd=L.filter(x=>x.vq>0).length,nF=new Set(L.map(x=>x.f).filter(Boolean)).size,nR=new Set(L.map(x=>x.ray).filter(Boolean)).size;
+  const kpL=`<div class="grid kpis vtk">${vtK("Articles",vI(L.length),L.length!==B.length?"sur "+vI(B.length)+" dans la base":"toute la base Videor (référencés)")}${vtK("Fournisseurs",vI(nF),vI(nR)+" rayon"+(nR>1?"s":""))}${vtK("Marge moyenne",vPc(mo),"médiane "+vPc(med)+" · taux de marque HT")}
+   ${VO?vtK("Vendus sur un an",vI(nVd),vI(L.length-nVd)+" jamais vendu"+(L.length-nVd>1?"s":""))+vtK("CA TTC des ventes",eur.format(L.reduce((s,x)=>s+(x.vca||0),0)),"du "+vDl(Vp.a)+" au "+vDl(Vp.b)):vtK("Ventes","…","lecture des ventes sur un an")}${vtK("Nouveaux articles",vI(L.filter(x=>x.dcre&&x.dcre>=d90).length),"créés depuis 3 mois")}</div>`;
+  return head+filt+(v.vue==="rond"?kpR:v.vue==="liste"?kpL:kp)+body+vidFiche()}
 function vidPerHtml(){const v=S.vid,V=vidVentes();
   return `<span class="vtsub" title="Ventes de la caisse des 12 derniers mois, croisées avec la base Videor"><b>Ventes sur un an</b></span>${V&&V.etat!=="ok"?`<span class="vtsub">${V.etat==="cours"?"lecture des ventes…":"ventes illisibles : "+esc(V.err||"")}</span>`:""}`;
   return `<select data-vdf="per" id="vdPer" title="Ventes de la caisse croisées avec la base Videor">${[["","Sans les ventes"],["30","Ventes : 30 jours"],["90","Ventes : 90 jours"],["365","Ventes : 12 mois"]].map(o=>`<option value="${o[0]}"${String(v.per||"")===o[0]?" selected":""}>${o[1]}</option>`).join("")}</select>
@@ -1394,9 +1405,9 @@ function vVidPh(){const v=S.vid,ok=!!(VID.L&&VID.mag===S.store);
    <input id="vdQ" data-vdi="q" type="search" placeholder="Rechercher un article…" value="${esc(v.q)}" autocomplete="off">
    <div class="vdphr">${vidSel("vdRay","ray","Tous les rayons",vidOpts(vidFiltre("ray"),"ray"),v.ray)}
     <div class="segm vtseg"><button data-vd="phano" data-v="0" aria-pressed="${v.vue==="liste"}">Tous</button><button data-vd="phano" data-v="2" aria-pressed="${v.vue==="rond"}">Prix magique</button><button data-vd="phano" data-v="1" aria-pressed="${v.vue==="anom"}">Anomalies</button></div></div>
-   <div class="vtsub" style="margin:6px 0">${vI(L.length)} article${L.length>1?"s":""}${v.vue==="anom"?" avec une anomalie de prix, marge la plus faible d'abord":v.vue==="rond"?" à X,01–X,04 € : à passer au prix magique juste en dessous":""} · sans le fournisseur Fruits et légumes (ventes pas disponibles sur le téléphone : les articles non vendus ne sont pas retirés)</div>${L.length?`<div style="margin:0 0 8px"><button class="btn" data-vd="${v.vue==="rond"?"prnrond":v.vue==="anom"?"prnano":"prnart"}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="vertical-align:-3px"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg> Imprimer la liste</button></div>`:""}
+   <div class="vtsub" style="margin:6px 0">${vI(L.length)} article${L.length>1?"s":""}${v.vue==="anom"?" avec une anomalie de prix, marge la plus faible d'abord":v.vue==="rond"?" à X,01–X,04 € : à passer au prix magique juste en dessous":""}${v.vue==="liste"?" · toute la base Videor":" · sans le fournisseur Fruits et légumes (ventes pas disponibles sur le téléphone : les articles non vendus ne sont pas retirés)"}</div>${L.length?`<div style="margin:0 0 8px"><button class="btn" data-vd="${v.vue==="rond"?"prnrond":v.vue==="anom"?"prnano":"prnart"}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="vertical-align:-3px"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg> Imprimer la liste</button></div>`:""}
    ${L.slice(0,v.lim).map(x=>{const an=AN.filter(a=>a.t(x));return `<button class="vdpc" data-vd="sel" data-v="${esc(x.c)}"><div class="t">${esc(x.l)}</div><div class="s">${esc(x.ray)}${x.f?" · "+esc(x.f):""}${vidPromoB(x)}</div>
-     <div class="n"><span>PV <b>${vE(x.pv)}</b>${v.vue==="rond"?(vidRondCalc(x),` → <b class="vdm-v">${vE(x.pm)}</b>`):""}</span><span>PA ${vE(x.pa)}</span><span class="${vidMcl(x.m,vidSeuil(x))}">${vPc(x.m)}</span></div>${an.length?`<div class="a">${an.map(a=>`<span class="ctt vda-${a.c}">${esc(a.n)}</span>`).join(" ")}</div>`:""}</button>`}).join("")||`<div class="empty-state">Aucun article.</div>`}
+     <div class="n"><span>PV <b>${vE(x.pv)}</b>${v.vue==="rond"?(vidRondCalc(x),` → <b class="vdm-v">${vE(x.pm)}</b>`):""}</span><span>PA ${vE(x.pa)}</span><span class="${vidMcl(x.m,vidSeuil(x))}">${vPc(x.m)}</span></div>${an.length&&v.vue!=="liste"?`<div class="a">${an.map(a=>`<span class="ctt vda-${a.c}">${esc(a.n)}</span>`).join(" ")}</div>`:""}</button>`}).join("")||`<div class="empty-state">Aucun article.</div>`}
    ${L.length>v.lim?`<div style="padding:10px;text-align:center"><button class="btn" data-vd="plus">Afficher plus (${vI(L.length-v.lim)} restants)</button></div>`:""}</div>${vidFiche()}`}
 // ---- fiche complète d'un article ----
 function vidFiche(){const c=S.vid.sel;if(c==null)return "";const x=(VID.L||[]).find(a=>a.c===c);if(!x)return "";const AN=vidAnos().filter(a=>a.t(x));
@@ -1428,7 +1439,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-vd]");if(!
   if(k==="vue"){v.vue=val;v.lim=200;if(val==="anom"&&vidVok()){v.tri="imp";v.dir=-1}window.scrollTo(0,0)}else if(k==="sro"){v.sro=!v.sro}else if(k==="prnrond"){vidImprimerRonds();return}else if(k==="prnano"){vidImprimerAnos();return}else if(k==="prnart"){vidImprimerArticles();return}else if(k==="prnsyn"){vidImprimerSynth();return}else if(k==="phano"){v.vue=val==="1"?"anom":val==="2"?"rond":"liste";v.ano="";v.lim=60}else if(k==="tri"){if(v.tri===val)v.dir=-v.dir;else{v.tri=val;v.dir=["l","c","ray","f","m","mr"].includes(val)?1:-1}}
   else if(k==="plus"){v.lim+=document.body.classList.contains("ph")?60:500}else if(k==="ano"){v.ano=val;v.lim=200}else if(k==="sel"){v.sel=val}else if(k==="close"){v.sel=null}
   else if(k==="grp"){v.grp=val}else if(k==="go"){const g=b.dataset.g;["dep","ray","fam","sf","fou"].forEach(f=>{if(g==="f"?f==="fou":f===g)v[f]=val});if(g==="dep")v.ray=v.fam=v.sf="";if(g==="ray")v.fam=v.sf="";if(g==="fam")v.sf="";v.vue="liste";v.lim=200;window.scrollTo(0,0)}
-  else if(k==="raz"){Object.assign(v,{q:"",dep:"",ray:"",fam:"",sf:"",fou:"",tva:"",uni:"",promo:"",stk:"",prx:"",mmin:"",mmax:"",pmin:"",pmax:"",lim:200})}
+  else if(k==="raz"){Object.assign(v,{vte:"",nv:"",q:"",dep:"",ray:"",fam:"",sf:"",fou:"",tva:"",uni:"",promo:"",stk:"",prx:"",mmin:"",mmax:"",pmin:"",pmax:"",lim:200})}
   else if(k==="exp"){vidExport();return}else if(k==="maj"){VID.t=0;vidSync(true).then(()=>{toast("Base articles relue");render()});return}
   else if(k==="ventes"){const x=(VID.L||[]).find(a=>a.c===val);v.sel=null;if(x){S.tab="articles";S.vt.vue="articles";S.vt.retY=0;S.vt.fic=1;S.vt.art=vidCleVente(x);try{localStorage.setItem("gestat.tab",S.tab)}catch(_){}window.scrollTo(0,0)}}
   vidSave();render()});
