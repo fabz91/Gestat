@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>GESTAT</title>
 <script>/* version web : réglages Supabase dans config.js (à côté de index.html). Programme PC : fournis par le programme. Sur fabz91.github.io (téléphone) : code d'accès GT1 commun avec GESTIME / GESMAR. */if(!window.api&&!/github\.io$/.test(location.hostname))document.write('<script src="config.js"><\/script>')</script>
-<meta name="gs-version" content="49">
+<meta name="gs-version" content="50">
 <style>
 /* Layout (repris de GESTIME) : bandeau blanc [icône + titre + magasin ⌂] [logo] [⚙], rangée de 4 grands onglets verts, sélecteur de période, puis cartes coiffées d'un bandeau rouge. */
 :root{
@@ -542,7 +542,7 @@ body.ph .vdfic{width:calc(100vw - 16px);max-height:calc(100vh - 24px);padding:14
 <script>
 (function(){
 "use strict";
-const APP="GESTAT",APP_VERSION=49;
+const APP="GESTAT",APP_VERSION=50;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const eur=new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR",maximumFractionDigits:0});
@@ -1003,6 +1003,14 @@ function vVente(){const v=S.vt,[a,b]=vtRange(),key=S.store+"|"+a+"|"+b;
 function vtKpis(A){const pm=A.cli?A.ca/A.cli:0,nref=vtLst(A.art).length;
   return `<div class="grid kpis vtk">${vtK("CA TTC",vtE(A.ca),A.n>1?A.n+" jours · "+vtE0(A.ca/A.n)+" / jour":"")}${vtK("Clients",vtQ(A.cli),A.n>1?Math.round(A.cli/A.n)+" / jour":"")}${vtK("Panier moyen",vtE(pm),A.cli?vtQ(Math.round(A.nart/A.cli*10)/10)+" articles par client":"")}
   ${vtK("Articles vendus",vtQ(A.nart),(nref?nref+" références":"")+(A.kg?" · + "+vtKg(A.kg)+" au poids":""))}${(()=>{const H=vtLst(A.h).filter(h=>h.ca>0);if(!H.length)return vtK("Heure de pointe","—","");const p=H.reduce((x,y)=>y.ca>x.ca?y:x);return vtK("Heure de pointe",esc((vtHH(p.k)+"–"+vtHH(p.x,1)).replace(/h00/g,"h")),vtE0(p.ca)+" · "+vtQ(p.q)+" clients"+(A.n>1?" (total "+A.n+" jours)":""))})()}${vtK("Remises",vtE(A.rem),A.ca?vtP(A.rem/A.ca)+" du CA":"")}</div>`}
+// v50 : ventes par fournisseur (Synthèse), CA et part du CA comme pour les rayons
+function vtFouAgg(A){const m={};for(const x of vtLst(A.art)){const f=fouDe(x.k)||"";const e=m[f]||(m[f]={k:f,nm:f||"Fournisseur inconnu",q:0,kg:0,ca:0,n:0});
+    if(x.w)e.kg+=x.q;else e.q+=x.q;e.ca+=x.ca;e.n++}return Object.values(m).sort((u,w)=>(!u.k)-(!w.k)||w.ca-u.ca)}
+function vtFouPanel(A){const t=`<div class="band">Ventes par fournisseur</div>`;
+  if(!fouOk())return `<div class="panel flush">${t}<div style="padding:12px" class="vtsub">Fournisseurs : ${esc(FOU.etat||"lecture…")}</div></div>`;
+  const F=vtFouAgg(A);
+  return `<div class="panel flush">${t}<div class="scroll"><table><thead><tr><th class="l">Fournisseur</th><th>Qté</th><th>CA TTC</th><th class="l" style="width:38%">Part du CA</th></tr></thead><tbody>
+    ${F.map(f=>`<tr${f.k?` class="vtclk" data-vt="fou" data-v="${esc(f.k)}"`:""}><td class="l">${f.k?esc(f.nm):`<i class="vtmut">${esc(f.nm)}</i>`}</td><td>${f.q||!f.kg?vtQe(f):vtKg(f.kg)}</td><td>${vtE(f.ca)}</td><td class="l">${vtBar(A.ca?f.ca/A.ca:0)} ${vtP(A.ca?f.ca/A.ca:0)}</td></tr>`).join("")}</tbody></table></div></div>`}
 function vtTopArt(A,by,n,f){return vtLst(A.art).filter(f||(()=>1)).sort((u,w)=>w[by]-u[by]).slice(0,n)}
 const vtArtRow=(e,A,rk)=>`<tr class="vtclk" data-vt="fiche" data-v="${esc(e.k)}"><td class="l">${rk!=null?`<span class="vtrk">${rk}</span>`:""}${esc(e.nm)}</td><td>${vtQe(e)}</td><td>${vtE(e.ca)}</td><td>${vtP(A.ca?e.ca/A.ca:0)}</td></tr>`;
 function vtSynth(A){const R=vtLst(A.ray).sort((u,w)=>w.ca-u.ca),H=vtLst(A.h).filter(h=>h.ca||h.q).sort((u,w)=>u.k<w.k?-1:1),hm=Math.max(...H.map(h=>h.ca),1);
@@ -1015,7 +1023,9 @@ function vtSynth(A){const R=vtLst(A.ray).sort((u,w)=>w.ca-u.ca),H=vtLst(A.h).fil
   <div class="grid two vtg">
    <div class="panel flush"><div class="band">Meilleures ventes en CA</div><div class="scroll"><table><thead><tr><th class="l">Article</th><th>Qté</th><th>CA TTC</th><th>Part</th></tr></thead><tbody>${vtTopArt(A,"ca",15).map((e,i)=>vtArtRow(e,A,i+1)).join("")}</tbody></table></div></div>
    <div class="panel flush"><div class="band">Meilleures ventes en quantité <span class="vtsub">à l'unité</span></div><div class="scroll"><table><thead><tr><th class="l">Article</th><th>Qté</th><th>CA TTC</th><th>Part</th></tr></thead><tbody>${vtTopArt(A,"q",15,e=>!e.w).map((e,i)=>vtArtRow(e,A,i+1)).join("")}</tbody></table></div></div></div>
-  ${vtLst(A.art).some(e=>e.w)?`<div class="panel flush vtg"><div class="band">Produits au poids <span class="vtsub">en kilos</span></div><div class="scroll"><table><thead><tr><th class="l">Article</th><th>Poids vendu</th><th>CA TTC</th><th>Part</th></tr></thead><tbody>${vtTopArt(A,"q",15,e=>e.w).map((e,i)=>vtArtRow(e,A,i+1)).join("")}</tbody></table></div></div>`:""}
+  <div class="grid two vtg">
+   ${vtLst(A.art).some(e=>e.w)?`<div class="panel flush"><div class="band">Produits au poids <span class="vtsub">en kilos</span></div><div class="scroll"><table><thead><tr><th class="l">Article</th><th>Poids vendu</th><th>CA TTC</th><th>Part</th></tr></thead><tbody>${vtTopArt(A,"q",15,e=>e.w).map((e,i)=>vtArtRow(e,A,i+1)).join("")}</tbody></table></div></div>`:""}
+   ${vtFouPanel(A)}</div>
   <div class="grid vtg vt3">
    <div class="panel flush"><div class="band">Paiements</div><table><tbody>${vtLst(A.pay).filter(p=>p.ca||p.q).sort((u,w)=>w.ca-u.ca).map(p=>`<tr><td class="l">${esc(p.nm)}</td><td>${vtQ(p.q)}</td><td>${vtE(p.ca)}</td><td>${vtP(A.ca?p.ca/A.ca:0)}</td></tr>`).join("")}</tbody></table></div>
    <div class="panel flush"><div class="band">TVA</div><table><tbody>${vtLst(A.tva).map(p=>`<tr><td class="l">${esc(p.nm)}</td><td>${vtE(p.ca)} TTC</td></tr>`).join("")}</tbody></table></div>
@@ -1134,7 +1144,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-vt]");if(!
   if(k==="mode"){v.mode=val;v.lim=200}else if(k==="vue"){v.vue=val;v.lim=200}else if(k==="jour"){v.d=vtAdd(v.d,+b.dataset.n);if(v.d>todayISO())v.d=todayISO()}
   else if(k==="vite"){vtVite(val)}else if(k==="open"){v.open[val]=!v.open[val]}else if(k==="tri"){v.tri=val}else if(k==="plus"){v.lim+=500}
   else if(k==="tout"){if(val==="1"){const A=vtAgg(VT.load&&VT.load.days||[]);vtLst(A.ray).forEach(r=>v.open["r"+r.k]=1);vtLst(A.fam).forEach(f=>v.open["f"+f.k]=1)}else v.open={}}
-  else if(k==="ray"){v.vue="articles";v.fic=0;v.ray=val;v.q="";v.lim=200}else if(k==="fiche"){if(!v.fic)v.retY=window.scrollY;v.fic=1;v.art=val;window.scrollTo(0,0)}else if(k==="ficmode"){v.ficMode=val}else if(k==="ficm"){v.ficM=+val}else if(k==="retour"){v.fic=0;v.scrollRet=v.retY||0}else if(k==="abc"){v.abc=val;v.lim=200}
+  else if(k==="ray"){v.vue="articles";v.fic=0;v.ray=val;v.fou="";v.q="";v.lim=200}else if(k==="fou"){v.vue="articles";v.fic=0;v.ray="";v.fou=val;v.q="";v.lim=200;window.scrollTo(0,0)}else if(k==="fiche"){if(!v.fic)v.retY=window.scrollY;v.fic=1;v.art=val;window.scrollTo(0,0)}else if(k==="ficmode"){v.ficMode=val}else if(k==="ficm"){v.ficM=+val}else if(k==="retour"){v.fic=0;v.scrollRet=v.retY||0}else if(k==="abc"){v.abc=val;v.lim=200}
   S.tab=v.vue;try{localStorage.setItem("gestat.tab",S.tab)}catch(_){}vtSave();render()});
 document.addEventListener("change",e=>{const t=e.target,v=S.vt;if(false)return;
   if(t.id==="vtD"&&t.value){v.d=t.value;render()}else if(t.id==="vtA"&&t.value){v.a=t.value;if(v.b<v.a)v.b=v.a;render()}else if(t.id==="vtB"&&t.value){v.b=t.value;if(v.a>v.b)v.a=v.b;render()}
