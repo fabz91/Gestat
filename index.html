@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>GESTAT</title>
 <script>/* version web : réglages Supabase dans config.js (à côté de index.html). Programme PC : fournis par le programme. Sur fabz91.github.io (téléphone) : code d'accès GT1 commun avec GESTIME / GESMAR. */if(!window.api&&!/github\.io$/.test(location.hostname))document.write('<script src="config.js"><\/script>')</script>
-<meta name="gs-version" content="47">
+<meta name="gs-version" content="48">
 <style>
 /* Layout (repris de GESTIME) : bandeau blanc [icône + titre + magasin ⌂] [logo] [⚙], rangée de 4 grands onglets verts, sélecteur de période, puis cartes coiffées d'un bandeau rouge. */
 :root{
@@ -542,7 +542,7 @@ body.ph .vdfic{width:calc(100vw - 16px);max-height:calc(100vh - 24px);padding:14
 <script>
 (function(){
 "use strict";
-const APP="GESTAT",APP_VERSION=47;
+const APP="GESTAT",APP_VERSION=48;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const eur=new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR",maximumFractionDigits:0});
@@ -1449,7 +1449,7 @@ document.addEventListener("input",e=>{const r=e.target.closest("[data-vds]");if(
   const t=e.target.closest("[data-vdi]");if(!t)return;if(t.dataset.vdi==="seuil"){const x=t.value.trim().replace(",",".");if(x!==""&&isFinite(+x)){VSR.def=+x;vsrSave()}}else S.vid[t.dataset.vdi]=t.value;S.vid.lim=200;clearTimeout(VID.ti);
   VID.ti=setTimeout(()=>{const id=t.id,p=t.selectionStart;vidSave();render();const n=document.getElementById(id);if(n){n.focus();try{n.setSelectionRange(p,p)}catch(_){}}},350)});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.vid.sel!=null&&S.tab==="videor"){S.vid.sel=null;render()}});
-const TABS=[["synth","Synthèse"],["rayons","Rayons et familles"],["articles","Articles"],["heures","Heures"],["videor","Videor (bêta)"],["controle","Caisse"]];
+const TABS=[["synth","Synthèse"],["rayons","Rayons et familles"],["articles","Articles"],["heures","Heures"],["videor","Videor"],["controle","Caisse"]];
 function render(){if(!TABS.some(t=>t[0]===S.tab))S.tab="synth";S.vt.vue=S.tab; // v32 : onglet Videor aussi sur téléphone (version simple : vVidPh)
   document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===S.tab));
   $("#storeName").textContent=storeNom();$("#gearPas").hidden=!S.majNew;
