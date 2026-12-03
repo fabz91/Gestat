@@ -1524,7 +1524,7 @@ if(PC&&window.api.updateCheck){let last=0;const auto=()=>{if(Date.now()-last<600
 <script id="ges-bug">
 /* ===== REPORT BUG (03/12/2026) — même code dans GESMAR, GESTIME, GESTAT et GESCOUNT =====
    Bouton tout en haut à droite du bandeau. Clic : liste des problèmes signalés + « Signaler un problème ».
-   Signaler = photo de l'écran -> on entoure à la main (souris ou doigt) -> message -> Envoyer.
+   Signaler = capture de l'écran de l'ordinateur (programme GES 1.0.9+ ; sinon photo de la page) -> on entoure à la main (souris ou doigt) -> message -> Envoyer.
    Rangé dans Supabase, table ges_bugs (script pc/supabase-ges-bugs.sql du dépôt gesmar), commune à tous les logiciels.
    La pastille rouge du bouton = nombre de problèmes « à résoudre » (tous logiciels, tous magasins).
    Branchement : chaque page définit window.GESBUG = {app, conn:async()=>({url,key,tok}), again:async()=>{}} avant ce bloc. */
@@ -1665,11 +1665,14 @@ if(PC&&window.api.updateCheck){let last=0;const auto=()=>{if(Date.now()-last<600
   function pickPhoto(){return new Promise(ok=>{const i=document.createElement("input");i.type="file";i.accept="image/*";i.style.display="none";document.body.appendChild(i);
     i.onchange=()=>{const f=i.files&&i.files[0];i.remove();if(!f)return ok(null);const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,1800/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c)};im.onerror=()=>ok(null);im.src=u};i.click()})}
 
+  function toCanvas(u){return new Promise((ok,ko)=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext("2d").drawImage(im,0,0);ok(c)};im.onerror=()=>ko(new Error("img"));im.src=u})}
   let busy=false;
   async function startReport(){
     if(busy)return;busy=true;let c=null;
     await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
-    try{c=await shot()}catch(e){c=null}
+    // PC (programme GES 1.0.9 et plus) : vraie capture de l'écran de l'ordinateur ; sinon reconstitution de la page
+    if(typeof window.gesEcran==="function"){try{await new Promise(r=>setTimeout(r,250));const u=await window.gesEcran();if(u)c=await toCanvas(u)}catch(e){c=null}}
+    if(!c){try{c=await shot()}catch(e){c=null}}
     busy=false;editor(c)}
 
   /* --- dessin à la main + message --- */
