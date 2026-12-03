@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>GESTAT</title>
 <script>/* version web : réglages Supabase dans config.js (à côté de index.html). Programme PC : fournis par le programme. Sur fabz91.github.io (téléphone) : code d'accès GT1 commun avec GESTIME / GESMAR. */if(!window.api&&!/github\.io$/.test(location.hostname))document.write('<script src="config.js"><\/script>')</script>
-<meta name="gs-version" content="35">
+<meta name="gs-version" content="36">
 <style>
 /* Layout (repris de GESTIME) : bandeau blanc [icône + titre + magasin ⌂] [logo] [⚙], rangée de 4 grands onglets verts, sélecteur de période, puis cartes coiffées d'un bandeau rouge. */
 :root{
@@ -539,7 +539,7 @@ body.ph .vdfic{width:calc(100vw - 16px);max-height:calc(100vh - 24px);padding:14
 <script>
 (function(){
 "use strict";
-const APP="GESTAT",APP_VERSION=35;
+const APP="GESTAT",APP_VERSION=36;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const eur=new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR",maximumFractionDigits:0});
@@ -573,6 +573,7 @@ const GA=(()=>{const SK="horaires-auth",ID_DOM="@hotmail.com";let tok=null,exp=0
   const login=(c,id,pw)=>grant(c,{email:idMail(id),password:pw},"password");
   const who=()=>{let m="";try{m=localStorage.getItem(SK+"-mail")||""}catch(e){}return m.toLowerCase().endsWith(ID_DOM)?m.slice(0,-ID_DOM.length).toUpperCase():m};
   return{has,token,lost,drop,login,who}})();
+/*GESBUG*/ /* Report Bug : accès à la base pour le bouton commun (bloc « ges-bug » en bas de page) */ window.GESBUG={app:"GESTAT",conn:async()=>{const c=SYNC.cfg();if(!c)return null;let tok=null;if(GA.has()||!PC){try{tok=await GA.token(c)}catch(e){}}return{url:c.url,key:c.key,tok}},again:async()=>{GA.drop()}};/*/GESBUG*/
 function gsLogin(msg){if(PC&&S.lgLater&&!msg)return;const need=!SYNC.cfg();let o=document.getElementById("lg");if(!o){o=document.createElement("div");o.id="lg";document.body.appendChild(o)}
   o.innerHTML=`<div class="lgb"><h2>🔒 Connexion à GESTAT</h2><p>Une seule fois sur cet appareil : ensuite GESTAT reste connecté. Même identifiant que GESTIME et GESMAR (G20).</p>${need?'<input id="lgc" type="text" placeholder="Code d’accès (GT1-…)" autocomplete="off" autocapitalize="off" spellcheck="false">':""}<input id="lge" type="text" placeholder="Identifiant" autocomplete="username" autocapitalize="off" spellcheck="false"><input id="lgp" type="password" placeholder="Mot de passe" autocomplete="current-password"><button class="btn primary" id="lgo" style="padding:11px;font-size:15px">Se connecter</button>${PC?'<button class="btn" id="lgl" style="padding:9px;font-size:14px">Plus tard</button>':""}<div id="lgm">${esc(msg||"")}</div></div>`}
 async function gsDoLogin(){const m=document.getElementById("lgm"),ci=document.getElementById("lgc");let c=SYNC.cfg(),nc=null;
@@ -1520,5 +1521,201 @@ if(PC&&window.api.updateCheck){let last=0;const auto=()=>{if(Date.now()-last<600
 <style id="ges-nobarre">html.ges-ico body>div[style*="2147483645"]{display:none!important}</style>
 <script>/* 24/11/2026 : pas de bandeau GES « Changer de logiciel » quand on fait défiler la page ; on change de logiciel par l'icône du titre. Le bandeau reste seulement sur une page sans icône (écran de connexion). */
 (function(){var q='header.top .appico, .top .brand .bi, header .brand .bi';function f(){var h=false;try{document.querySelectorAll(q).forEach(function(i){var r=i.getBoundingClientRect();if(r.width>=4&&r.height>=4)h=true;});}catch(e){}document.documentElement.classList.toggle('ges-ico',h);}document.addEventListener('scroll',f,true);addEventListener('resize',f);setInterval(f,400);f();})();</script>
+<script id="ges-bug">
+/* ===== REPORT BUG (03/12/2026) — même code dans GESMAR, GESTIME, GESTAT et GESCOUNT =====
+   Bouton tout en haut à droite du bandeau. Clic : liste des problèmes signalés + « Signaler un problème ».
+   Signaler = photo de l'écran -> on entoure à la main (souris ou doigt) -> message -> Envoyer.
+   Rangé dans Supabase, table ges_bugs (script pc/supabase-ges-bugs.sql du dépôt gesmar), commune à tous les logiciels.
+   La pastille rouge du bouton = nombre de problèmes « à résoudre » (tous logiciels, tous magasins).
+   Branchement : chaque page définit window.GESBUG = {app, conn:async()=>({url,key,tok}), again:async()=>{}} avant ce bloc. */
+(function(){
+  const A=window.GESBUG;if(!A||window.__gesBug)return;window.__gesBug=1;
+  const T="ges_bugs",$=s=>document.querySelector(s);
+  const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const ICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7.5V6a4 4 0 0 1 8 0v1.5"/><rect x="6.5" y="7.5" width="11" height="12.5" rx="5.5"/><path d="M12 11v9M3.5 13h3M17.5 13h3M4.5 8.5l2.3 1.6M19.5 8.5l-2.3 1.6M4.5 19l2.5-1.8M19.5 19l-2.5-1.8"/></svg>';
+  const css=`.gbBtn{position:relative;color:#d3262b!important}.gbBtn svg{width:20px;height:20px;display:block;margin:auto}
+.gbN{position:absolute;top:-7px;right:-5px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e3262b;color:#fff;font:800 11px/18px system-ui,"Segoe UI",sans-serif;text-align:center;box-shadow:0 0 0 2px #fff;pointer-events:none}
+.gbOv{position:fixed;inset:0;z-index:2147483600;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;font:14px system-ui,"Segoe UI",sans-serif;color:#1d2433}
+.gbOv *{box-sizing:border-box}.gbOv button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid #c9cdd6;background:#fff;color:inherit;padding:8px 14px}
+.gbOv button.p{background:#237a3b;border-color:#237a3b;color:#fff;font-weight:700}.gbOv button.r{background:#d3262b;border-color:#d3262b;color:#fff;font-weight:700}
+.gbOv button:disabled{opacity:.5;cursor:default}
+.gbBox{background:#f6f5f1;border-radius:14px;width:min(760px,96vw);max-height:92vh;display:flex;flex-direction:column;box-shadow:0 12px 40px rgba(0,0,0,.35);overflow:hidden}
+.gbHd{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#d3262b;color:#fff}.gbHd h2{margin:0;font-size:17px;letter-spacing:.06em;flex:1}
+.gbHd button{background:transparent;border:0;color:#fff;font-size:22px;padding:0 4px;line-height:1}
+.gbBd{padding:14px 16px;overflow:auto}.gbNew{width:100%;padding:14px!important;font-size:16px!important}
+.gbTb{display:flex;align-items:center;gap:8px;margin:16px 0 8px}.gbTb b{flex:1;font-size:14px;letter-spacing:.04em}
+.gbTb button{padding:5px 10px;font-size:13px}.gbTb button.on{background:#237a3b;color:#fff;border-color:#237a3b}
+.gbIt{display:flex;gap:12px;background:#fff;border:1px solid #dfe2e8;border-left:4px solid #d3262b;border-radius:10px;padding:10px;margin-bottom:8px}
+.gbIt.ok{border-left-color:#237a3b;opacity:.8}.gbIt img{width:150px;height:94px;object-fit:cover;object-position:top left;border-radius:6px;border:1px solid #dfe2e8;cursor:zoom-in;background:#eee;flex:none}
+.gbIt .tx{flex:1;min-width:0}.gbIt .mt{font-size:12px;color:#5b6475;margin-bottom:4px}.gbIt .mt b{color:#237a3b}
+.gbIt .ms{white-space:pre-wrap;word-break:break-word;font-size:14px}.gbIt .ac{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.gbIt .ac button{padding:5px 10px;font-size:13px}
+.gbMu{color:#5b6475;text-align:center;padding:18px 6px}
+.gbEd{position:fixed;inset:0;z-index:2147483601;background:#1b1f27;display:flex;flex-direction:column;font:14px system-ui,"Segoe UI",sans-serif;color:#fff}
+.gbEd *{box-sizing:border-box}.gbEd button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid #556;background:#2c323d;color:#fff;padding:8px 14px}
+.gbEd button.p{background:#237a3b;border-color:#237a3b;font-weight:700}
+.gbBar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#d3262b;flex-wrap:wrap}.gbBar b{flex:1;font-size:14px;min-width:180px}
+.gbBar button{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.5)}
+.gbSt{flex:1;min-height:0;display:flex;align-items:flex-start;justify-content:center;padding:10px;overflow:auto}.gbSt.ct{align-items:center}
+.gbCv{position:relative;flex:none;box-shadow:0 0 0 2px #fff,0 6px 30px rgba(0,0,0,.6);touch-action:none}.gbCv canvas{display:block;width:100%;height:100%}
+.gbCv canvas+canvas{position:absolute;inset:0;cursor:crosshair}.gbEd.mv .gbCv canvas+canvas{cursor:grab;touch-action:pan-x pan-y}.gbEd .gbMv{display:none}.gbEd.lg .gbMv{display:inline-block}.gbEd.mv .gbMv{background:#fff;color:#d3262b}
+.gbFt{display:flex;gap:8px;padding:10px 12px;background:#262b35;align-items:stretch;flex-wrap:wrap}
+.gbFt textarea{flex:1 1 320px;min-height:54px;max-height:120px;border-radius:8px;border:1px solid #556;background:#fff;color:#1d2433;padding:8px;font:15px system-ui,"Segoe UI",sans-serif;resize:vertical}
+.gbFt input{flex:0 1 170px;border-radius:8px;border:1px solid #556;background:#fff;color:#1d2433;padding:8px;font:14px system-ui,"Segoe UI",sans-serif}
+.gbFt .bt{display:flex;flex-direction:column;gap:6px}.gbMsg{width:100%;font-size:13px;color:#ffd166;min-height:0}
+.gbZm{position:fixed;inset:0;z-index:2147483602;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;cursor:zoom-out;padding:12px}
+.gbZm img{max-width:100%;max-height:100%;box-shadow:0 0 0 2px #fff}
+.gbToast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:2147483603;background:#237a3b;color:#fff;padding:12px 20px;border-radius:10px;font:600 15px system-ui,"Segoe UI",sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.gbDark .gbBox{background:#24272d;color:#e8e9ec}.gbDark .gbIt{background:#2e3239;border-color:#41464f}.gbDark.gbOv button{background:#2e3239;border-color:#4a505a;color:#e8e9ec}
+.gbDark.gbOv button.p{background:#3fbf3a;border-color:#3fbf3a;color:#10200f}.gbDark .gbIt .mt,.gbDark .gbMu{color:#a8afbb}.gbDark .gbIt .mt b{color:#3fbf3a}
+@media (max-width:640px){.gbBar{gap:5px;padding:6px 8px;flex-wrap:nowrap}.gbBar b{min-width:0;font-size:13px}.gbBar .lb{display:none}.gbBar button{padding:6px 9px;font-size:14px;flex:none}.gbSt{padding:6px}.gbFt{padding:8px}.gbIt{flex-direction:column}.gbIt img{width:100%;height:150px}.gbFt input{flex:1 1 100%}.gbFt .bt{flex-direction:row;width:100%}.gbFt .bt button{flex:1}}`;
+  const st=document.createElement("style");st.id="ges-bug-css";st.textContent=css;document.head.appendChild(st);
+
+  /* --- accès à la base (connexion du logiciel) --- */
+  async function req(path,opt,again){
+    const c=await A.conn();if(!c||!c.url)throw new Error("NOCFG");
+    const h=Object.assign({apikey:c.key,"Content-Type":"application/json"},c.tok?{Authorization:"Bearer "+c.tok}:{},opt&&opt.headers);
+    let r;try{r=await fetch(c.url.replace(/\/+$/,"")+"/rest/v1/"+path,Object.assign({},opt,{headers:h}))}catch(e){throw new Error("OFFLINE")}
+    if(r.status===401&&!again&&A.again){try{await A.again()}catch(e){}return req(path,opt,true)}
+    if(!r.ok){let t="";try{t=(await r.json()).message||""}catch(e){}const x=new Error(r.status===404||/does not exist|schema cache/.test(t)?"NOTABLE":r.status===401||r.status===403?"REFUS":"Erreur "+r.status);x.st=r.status;throw x}
+    const tx=await r.text();return tx?JSON.parse(tx):null}
+  const errTxt=e=>e.message==="OFFLINE"?"Pas de connexion internet.":e.message==="NOTABLE"?"Report Bug n’est pas encore activé : le script « supabase-ges-bugs.sql » doit être lancé une fois dans Supabase.":e.message==="REFUS"?"Accès refusé : connectez-vous au logiciel (identifiant G20).":e.message==="NOCFG"?"Base en ligne non réglée sur cet appareil.":e.message;
+
+  /* --- bouton + pastille --- */
+  let btn=null,nb=0;
+  function place(){if(btn&&document.contains(btn))return;
+    const box=document.querySelector("header.top .tools")||document.querySelector(".top .undo");if(!box)return;
+    const ref=box.querySelector("button");btn=document.createElement("button");btn.type="button";btn.id="gbBtn";
+    btn.className=((ref&&ref.className)||"")+" gbBtn";btn.title="Report Bug : signaler un problème";btn.setAttribute("aria-label","Report Bug");
+    btn.innerHTML=ICO+'<span class="gbN" hidden></span>';btn.addEventListener("click",openList);box.appendChild(btn);badge(nb)}
+  function badge(n){nb=n;if(!btn)return;const s=btn.querySelector(".gbN");s.hidden=!n;s.textContent=n>99?"99+":String(n);btn.title=n?"Report Bug : "+n+" problème"+(n>1?"s":"")+" à résoudre":"Report Bug : signaler un problème"}
+  async function count(){try{const c=await A.conn();if(!c||!c.tok)return;const a=await req(T+"?select=id&statut=eq.ouvert&limit=500");badge(Array.isArray(a)?a.length:0)}catch(e){}}
+  place();setInterval(place,1500);setTimeout(count,2500);setInterval(count,120000);
+  window.addEventListener("focus",()=>setTimeout(count,500));
+
+  const dark=()=>{try{const m=getComputedStyle(document.body).backgroundColor.match(/\d+/g);if(!m)return false;return (+m[0]*299+ +m[1]*587+ +m[2]*114)/1000<110}catch(e){return false}};
+  function ov(cls){const o=document.createElement("div");o.className=cls+(dark()&&cls==="gbOv"?" gbDark":"");document.body.appendChild(o);return o}
+  function toast(t){const d=document.createElement("div");d.className="gbToast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
+  function zoom(src){const z=ov("gbZm");z.innerHTML='<img alt="Capture">';z.firstChild.src=src;z.addEventListener("click",()=>z.remove())}
+  const shop=()=>{const e=document.getElementById("storeName")||document.getElementById("stn");const t=e&&e.textContent.trim();return t&&t!=="—"?t:""};
+  const fdate=s=>{const d=new Date(s);return isNaN(d)?"":d.toLocaleDateString("fr-FR",{weekday:"short",day:"2-digit",month:"2-digit"})+" à "+d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})};
+
+  /* --- liste des problèmes signalés --- */
+  let vue="ouvert";
+  function openList(){const o=ov("gbOv");o.id="gbList";
+    o.innerHTML='<div class="gbBox" role="dialog" aria-label="Report Bug"><div class="gbHd">'+ICO.replace('<svg','<svg width="22" height="22"')+'<h2>REPORT BUG</h2><button data-g="x" aria-label="Fermer">✕</button></div><div class="gbBd"><button class="r gbNew" data-g="new">📸 Signaler un problème</button><div class="gbTb"><b>PROBLÈMES SIGNALÉS</b><button data-g="v1">À résoudre</button><button data-g="v2">Résolus</button></div><div id="gbL"><div class="gbMu">Chargement…</div></div></div></div>';
+    o.addEventListener("click",onList);const k=e=>{if(e.key==="Escape"&&document.contains(o)&&!$(".gbZm")){o.remove();document.removeEventListener("keydown",k)}};document.addEventListener("keydown",k);
+    fill()}
+  async function fill(){const L=$("#gbL");if(!L)return;
+    document.querySelectorAll('#gbList [data-g="v1"],#gbList [data-g="v2"]').forEach(b=>b.classList.toggle("on",(b.dataset.g==="v1")===(vue==="ouvert")));
+    try{const c=await A.conn();if(c&&!c.tok){L.innerHTML='<div class="gbMu">Pour voir la liste, connectez-vous au logiciel (identifiant G20).<br>Vous pouvez quand même signaler un problème avec le bouton rouge.</div>';return}}catch(e){}
+    let a;try{a=await req(T+"?select=id,cree,app,magasin,auteur,message,statut,resolu,mini&statut=eq."+vue+"&order=cree.desc&limit=200")}
+    catch(e){L.innerHTML='<div class="gbMu">'+esc(errTxt(e))+'</div>';return}
+    if(vue==="ouvert")badge(a.length);
+    L.innerHTML=a.length?a.map(b=>'<div class="gbIt'+(b.statut==="ouvert"?"":" ok")+'" data-id="'+esc(b.id)+'">'+(b.mini?'<img alt="Capture" data-g="zoom" src="'+esc(b.mini)+'">':"")+
+      '<div class="tx"><div class="mt"><b>'+esc(b.app)+'</b>'+(b.magasin?" · "+esc(b.magasin):"")+" · "+esc(fdate(b.cree))+(b.auteur?" · par "+esc(b.auteur):"")+(b.resolu?" · résolu le "+esc(fdate(b.resolu)):"")+'</div>'+
+      '<div class="ms">'+(esc(b.message)||"<i>(pas de message)</i>")+'</div><div class="ac">'+(b.mini?'<button data-g="zoom">🔍 Voir la capture</button>':"")+
+      (b.statut==="ouvert"?'<button class="p" data-g="ok">✓ Résolu</button>':'<button data-g="re">↺ À résoudre</button><button data-g="del">🗑 Supprimer</button>')+'</div></div></div>').join("")
+      :'<div class="gbMu">'+(vue==="ouvert"?"Aucun problème à résoudre 👍":"Aucun problème résolu pour l’instant.")+'</div>'}
+  async function onList(e){const o=e.currentTarget,b=e.target.closest("[data-g]");if(!b){if(e.target===o)o.remove();return}
+    const g=b.dataset.g,it=b.closest(".gbIt"),id=it&&it.dataset.id;
+    if(g==="x"){o.remove();return}
+    if(g==="new"){o.remove();startReport();return}
+    if(g==="v1"||g==="v2"){vue=g==="v1"?"ouvert":"resolu";fill();return}
+    if(g==="zoom"){b.disabled=true;try{const a=await req(T+"?id=eq."+encodeURIComponent(id)+"&select=image");if(a&&a[0]&&a[0].image)zoom(a[0].image)}catch(x){alert(errTxt(x))}b.disabled=false;return}
+    if(g==="del"&&!b.dataset.sure){b.dataset.sure=1;b.textContent="Confirmer la suppression ?";setTimeout(()=>{if(document.contains(b)){delete b.dataset.sure;b.textContent="🗑 Supprimer"}},4000);return}
+    b.disabled=true;
+    try{if(g==="ok")await req(T+"?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({statut:"resolu",resolu:new Date().toISOString()})});
+      if(g==="re")await req(T+"?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({statut:"ouvert",resolu:null})});
+      if(g==="del")await req(T+"?id=eq."+encodeURIComponent(id),{method:"DELETE",headers:{Prefer:"return=minimal"}});
+      await fill();if(g!=="ok"||vue!=="ouvert")count()}
+    catch(x){b.disabled=false;alert(errTxt(x))}}
+
+  /* --- photo de l'écran (dessinée par la page elle-même : rien à installer) --- */
+  function imgData(img){try{const c=document.createElement("canvas");c.width=img.naturalWidth;c.height=img.naturalHeight;if(!c.width)return null;c.getContext("2d").drawImage(img,0,0);return c.toDataURL()}catch(e){return null}}
+  async function shot(){
+    // toute la page (jusqu'à 6000 px de haut) : on entoure ensuite le problème où qu'il soit
+    const se=document.scrollingElement||document.documentElement,W=document.documentElement.clientWidth||innerWidth,H=Math.min(6000,Math.max(innerHeight,se.scrollHeight));
+    const root=document.documentElement,cl=root.cloneNode(true);
+    const all=[...root.querySelectorAll("*")],allC=[...cl.querySelectorAll("*")]; // même ordre : élément de la page -> sa copie
+    const twin=el=>allC[all.indexOf(el)];
+    const stk=all.filter(el=>document.body.contains(el)&&getComputedStyle(el).position==="sticky");
+    const sc=all.filter(el=>document.body.contains(el)&&el!==document.body&&(el.scrollTop||el.scrollLeft)).map(el=>[el,el.scrollLeft,el.scrollTop]);
+    all.forEach((s,i)=>{const d=allC[i];if(!d)return;const t=s.tagName;
+      if(t==="INPUT"){if(s.type==="checkbox"||s.type==="radio"){if(s.checked)d.setAttribute("checked","");else d.removeAttribute("checked")}else d.setAttribute("value",s.value)}
+      else if(t==="TEXTAREA")d.textContent=s.value;
+      else if(t==="SELECT")[...d.options].forEach((op,j)=>{if(j===s.selectedIndex)op.setAttribute("selected","");else op.removeAttribute("selected")});
+      else if(t==="IMG"&&s.src&&!/^data:/.test(s.src)){const u=imgData(s);if(u)d.setAttribute("src",u);else d.removeAttribute("src")}});
+    // défilements intérieurs (tableaux) : on décale le contenu comme à l'écran
+    sc.forEach(([el,l,t])=>{const d=twin(el);if(!d)return;const w=document.createElement("div");w.style.cssText="transform:translate("+(-l)+"px,"+(-t)+"px)";while(d.firstChild)w.appendChild(d.firstChild);d.appendChild(w)});
+    stk.forEach(el=>{const d=twin(el);if(!d)return;d.style.setProperty("position","relative","important");d.style.setProperty("top","0px","important");d.style.setProperty("bottom","auto","important")});
+    all.forEach((s,i)=>{if(s.tagName!=="CANVAS")return;const d=allC[i];try{const im=document.createElement("img");im.src=s.toDataURL();im.style.cssText=s.style.cssText;im.className=s.className;im.width=s.clientWidth;im.height=s.clientHeight;d.replaceWith(im)}catch(e){}});
+    cl.querySelectorAll("script,noscript,.gbOv,.gbEd,.gbZm,.gbToast,link,iframe,object,embed,video,audio").forEach(e=>e.remove());
+    cl.querySelectorAll("style").forEach(s=>{s.textContent=s.textContent.replace(/:root\b/g,"html")});
+    const bodyC=cl.querySelector("body"),bs=getComputedStyle(document.body);
+    cl.style.cssText+=";width:"+W+"px;height:"+H+"px;overflow:hidden;scroll-behavior:auto";
+    const bg=bs.backgroundColor,bgh=getComputedStyle(root).backgroundColor,clear=v=>!v||/rgba\(0, 0, 0, 0\)|transparent/.test(v);
+    const xml=new XMLSerializer().serializeToString(cl);
+    const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'"><foreignObject x="0" y="0" width="100%" height="100%">'+xml+'</foreignObject></svg>';
+    const img=new Image();
+    await new Promise((ok,ko)=>{img.onload=ok;img.onerror=()=>ko(new Error("img"));img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)});
+    const k=Math.min(2,Math.max(1,window.devicePixelRatio||1),1800/W,12000/H),c=document.createElement("canvas");c.width=Math.round(W*k);c.height=Math.round(H*k);
+    const g=c.getContext("2d");g.fillStyle=!clear(bgh)?bgh:!clear(bg)?bg:"#fff";g.fillRect(0,0,c.width,c.height);
+    g.scale(k,k);g.drawImage(img,0,0,W,H);c.toDataURL("image/jpeg",.5); // provoque l'erreur tout de suite si l'appareil refuse
+    c.vue=scrollY/H;return c}
+  function pickPhoto(){return new Promise(ok=>{const i=document.createElement("input");i.type="file";i.accept="image/*";i.style.display="none";document.body.appendChild(i);
+    i.onchange=()=>{const f=i.files&&i.files[0];i.remove();if(!f)return ok(null);const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,1800/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c)};im.onerror=()=>ok(null);im.src=u};i.click()})}
+
+  let busy=false;
+  async function startReport(){
+    if(busy)return;busy=true;let c=null;
+    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+    try{c=await shot()}catch(e){c=null}
+    busy=false;editor(c)}
+
+  /* --- dessin à la main + message --- */
+  function editor(base){const e=ov("gbEd");
+    e.innerHTML='<div class="gbBar"><b>✏️ Entourez le problème<span class="lb"> avec la souris ou le doigt</span></b><button data-e="mv" class="gbMv">✋ Défiler</button><button data-e="undo" title="Annuler le dernier trait">↶<span class="lb"> Annuler le trait</span></button><button data-e="clr" title="Effacer tout le dessin">🗑<span class="lb"> Effacer le dessin</span></button><button data-e="pho" title="Choisir une autre photo">🖼<span class="lb"> Autre photo…</span></button><button data-e="x" title="Abandonner">✕<span class="lb"> Abandonner</span></button></div>'+
+      '<div class="gbSt"><div class="gbCv"><canvas></canvas><canvas></canvas></div></div>'+
+      '<div class="gbFt"><textarea placeholder="Expliquez le problème : ce que vous avez fait, ce qui ne va pas…" maxlength="2000"></textarea><input placeholder="Votre prénom (facultatif)" maxlength="40"><div class="bt"><button class="p" data-e="send">Envoyer le report</button></div><div class="gbMsg"></div></div>';
+    const box=e.querySelector(".gbCv"),[cb,cd]=box.querySelectorAll("canvas"),st=e.querySelector(".gbSt"),ta=e.querySelector("textarea"),nm=e.querySelector("input"),msg=e.querySelector(".gbMsg");
+    try{nm.value=localStorage.getItem("ges-bug-nom")||""}catch(_){}
+    let strokes=[],cur=null;
+    function setBase(c){base=c;if(!c){cb.width=900;cb.height=500;const g=cb.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,900,500);g.fillStyle="#5b6475";g.font="22px system-ui,sans-serif";g.textAlign="center";
+        g.fillText("La photo de l’écran n’a pas pu être faite sur cet appareil.",450,230);g.fillText("Écrivez le message en bas, ou choisissez « Autre photo… ».",450,270)}
+      else{cb.width=c.width;cb.height=c.height;cb.getContext("2d").drawImage(c,0,0)}
+      cd.width=cb.width;cd.height=cb.height;strokes=[];redraw();fit();if(c&&c.vue)st.scrollTop=c.vue*box.getBoundingClientRect().height}
+    function fit(){const r=st.getBoundingClientRect(),kw=(r.width-24)/cb.width,kh=(r.height-20)/cb.height,tall=cb.height*kw>r.height-20&&cb.height/cb.width>1.2*r.height/r.width;
+      const k=tall?Math.min(kw,Math.max(kh,kw)):Math.min(kw,kh);box.style.width=Math.max(50,cb.width*k)+"px";box.style.height=Math.max(30,cb.height*k)+"px";
+      st.classList.toggle("ct",!tall);e.classList.toggle("lg",tall&&matchMedia("(pointer:coarse)").matches);return k}
+    const lw=()=>Math.max(4,cb.width/220);
+    function redraw(){const g=cd.getContext("2d");g.clearRect(0,0,cd.width,cd.height);g.lineCap="round";g.lineJoin="round";g.strokeStyle="#ff1a1a";g.lineWidth=lw();
+      g.shadowColor="rgba(255,255,255,.9)";g.shadowBlur=lw()*.8;
+      strokes.forEach(s=>{if(!s.length)return;g.beginPath();g.moveTo(s[0][0],s[0][1]);if(s.length===1)g.lineTo(s[0][0]+.1,s[0][1]);s.forEach(p=>g.lineTo(p[0],p[1]));g.stroke()})}
+    const pt=ev=>{const r=cd.getBoundingClientRect();return[(ev.clientX-r.left)*cd.width/r.width,(ev.clientY-r.top)*cd.height/r.height]};
+    cd.addEventListener("pointerdown",ev=>{if(e.classList.contains("mv"))return;ev.preventDefault();cd.setPointerCapture(ev.pointerId);cur=[pt(ev)];strokes.push(cur);redraw()});
+    cd.addEventListener("pointermove",ev=>{if(!cur)return;cur.push(pt(ev));redraw()});
+    const up=()=>{cur=null};cd.addEventListener("pointerup",up);cd.addEventListener("pointercancel",up);
+    const rs=()=>fit();window.addEventListener("resize",rs);
+    const close=()=>{window.removeEventListener("resize",rs);e.remove()};
+    e.addEventListener("click",async ev=>{const b=ev.target.closest("[data-e]");if(!b)return;const k=b.dataset.e;
+      if(k==="mv"){e.classList.toggle("mv");b.textContent=e.classList.contains("mv")?"✏️ Dessiner":"✋ Défiler"}
+      if(k==="undo"){strokes.pop();redraw()}
+      if(k==="clr"){strokes=[];redraw()}
+      if(k==="x"){close()}
+      if(k==="pho"){const c=await pickPhoto();if(c)setBase(c)}
+      if(k==="send"){const t=ta.value.trim();if(!t&&!strokes.length){msg.textContent="Écrivez un petit message pour expliquer le problème.";ta.focus();return}
+        b.disabled=true;msg.textContent="Envoi…";
+        const fin=document.createElement("canvas");let w=cb.width,h=cb.height;const k2=Math.min(1,1600/w);fin.width=Math.round(w*k2);fin.height=Math.round(h*k2);
+        const g=fin.getContext("2d");g.drawImage(cb,0,0,fin.width,fin.height);g.drawImage(cd,0,0,fin.width,fin.height);
+        let image=null,mini=null;if(base||strokes.length){try{image=fin.toDataURL("image/jpeg",.72);const m=document.createElement("canvas"),km=Math.min(1,360/fin.width);m.width=Math.round(fin.width*km);m.height=Math.round(fin.height*km);m.getContext("2d").drawImage(fin,0,0,m.width,m.height);mini=m.toDataURL("image/jpeg",.6)}catch(_){}}
+        const nom=nm.value.trim();try{localStorage.setItem("ges-bug-nom",nom)}catch(_){}
+        const row={app:A.app,magasin:shop()||null,auteur:nom||null,message:t||null,image,mini,page:(document.querySelector('[role="tab"][aria-selected="true"],.tabs .on,.tabs .active,nav button.on')||{}).textContent||null,
+          version:String(window.APP_VERSION||(document.querySelector('meta[name$="-version"]')||{}).content||""),ecran:innerWidth+"×"+innerHeight+(window.api?" PC":" web")};
+        if(row.page)row.page=row.page.trim().slice(0,60);
+        try{await req(T,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify(row)});close();toast("✓ Report envoyé, merci !");count()}
+        catch(x){b.disabled=false;msg.textContent="Pas envoyé : "+errTxt(x)}}});
+    requestAnimationFrame(()=>setBase(base));setTimeout(()=>ta.focus({preventScroll:true}),50)}
+})();
+</script>
 </body>
 </html>
