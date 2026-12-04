@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>GESTAT</title>
 <script>/* version web : réglages Supabase dans config.js (à côté de index.html). Programme PC : fournis par le programme. Sur fabz91.github.io (téléphone) : code d'accès GT1 commun avec GESTIME / GESMAR. */if(!window.api&&!/github\.io$/.test(location.hostname))document.write('<script src="config.js"><\/script>')</script>
-<meta name="gs-version" content="59">
+<meta name="gs-version" content="60">
 <style>
 /* Layout (repris de GESTIME) : bandeau blanc [icône + titre + magasin ⌂] [logo] [⚙], rangée de 4 grands onglets verts, sélecteur de période, puis cartes coiffées d'un bandeau rouge. */
 :root{
@@ -543,7 +543,7 @@ th.ctso{cursor:pointer;user-select:none;white-space:nowrap}th.ctso:hover{color:v
 <script>
 (function(){
 "use strict";
-const APP="GESTAT",APP_VERSION=59;
+const APP="GESTAT",APP_VERSION=60;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const eur=new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR",maximumFractionDigits:0});
@@ -1242,12 +1242,12 @@ function vidLier(){const ok=vidVok(),V=VID.V,k=ok?V.key+"|"+VID.quand+"|"+VID.ma
       if(p){const q=p[1].replace(/^0+(?=\d)/,"");ks.add(q+"E".repeat(Math.max(0,12-q.length)))}else{ks.add(fouKey(e));if(e.length===13||e.length===8)ks.add(fouKey(e.slice(0,-1)))}}
     let q=0,ca=0,nj=0,last="";for(const kk of ks){const z=V.m.get(kk);if(z){q+=z.q;ca+=z.ca;nj=Math.max(nj,z.nj);if(z.last>last)last=z.last}}
     x.vq=q;x.vca=ca;x.vnj=nj;x.vlast=last;const f=x.pv>0&&x.pvht>0?x.pvht/x.pv:(x.tx!=null?1/(1+x.tx/100):null);x.vht=f?ca*f:null;x.vmg=x.vht!=null&&x.pa>0&&q?x.vht-q*x.pa:null}}
-// manque à gagner sur la période : marge sous le seuil du rayon, achat plus cher que la fiche, prix sous le conseillé (le plus gros des trois)
+// manque à gagner sur la période : marge sous le seuil du rayon, prix sous le conseillé +6 % (le plus gros des deux ; v60 : plus de « achat plus cher que la fiche »)
 const vDc=iso=>iso?iso.slice(8,10)+"/"+iso.slice(5,7):"";
 function vidPromoB(x){return x.pr?` <span class="ctt vdpro" title="${esc((x.plib?x.plib+" · ":"")+"promotion du "+vDl(x.pd)+" au "+vDl(x.pf)+" : marge pas contrôlée")}">promo${x.pf?" jusqu'au "+vDc(x.pf):""}</span>`:x.pav?` <span class="ctt" title="${esc((x.plib?x.plib+" · ":"")+"promotion du "+vDl(x.pd)+" au "+vDl(x.pf))}">promo le ${vDc(x.pd)}</span>`:""}
 function vidPromoTxt(x){return x.pr?"en cours"+(x.pd?" du "+vDl(x.pd)+" au "+vDl(x.pf):""):x.pav?"à venir du "+vDl(x.pd)+" au "+vDl(x.pf):""}
 function vidImp(x){if(!x.vq||x.vht==null||x.pr)return 0;const ec=(+S.vid.ecart||0)/100,sl=vidSeuil(x);let i=0;
-  if(x.m!=null&&x.m<sl)i=Math.max(i,(sl-x.m)/100*x.vht);if(x.pa>0&&x.par>x.pa*(1+ec))i=Math.max(i,(x.par-x.pa)*x.vq);
+  if(x.m!=null&&x.m<sl)i=Math.max(i,(sl-x.m)/100*x.vht);
   if(x.pvm>0&&x.pv>0&&x.pv<x.pvm*(1-ec))i=Math.max(i,(x.pvm-x.pv)*x.vq*(x.vht/(x.vca||1)));return i}
 const vN=x=>{if(x==null||x==="")return null;if(typeof x==="number")return isFinite(x)?x:null;const n=+String(x).replace(/\s/g,"").replace(",",".");return isFinite(n)?n:null};
 const vB=x=>x!=null&&x!==false&&!/^(|0|false|faux|non|n)$/i.test(String(x).trim());
@@ -1314,7 +1314,6 @@ function vidAnos(){return vidAnos0().map(a=>{const t0=VID_SANSPROMO[a.k]?(x=>!x.
 function vidAnos0(){const v=S.vid,sl=+String(VSR.def).replace(",",".")||0,nR=Object.keys(VSR.ray).filter(k=>VSR.ray[k]!==""&&VSR.ray[k]!=null).length,ht=+v.haut||100,ec=(+v.ecart||0)/100;return[
   {k:"perte",n:"Vendu à perte",d:"prix de vente HT plus bas que le prix d'achat net",c:"r",t:a=>a.m!=null&&a.m<0},
   {k:"faible",n:"Marge trop faible",d:"taux de marque HT sous le seuil"+(nR?" du rayon ("+String(sl).replace(".",",")+" % par défaut, "+nR+" rayon"+(nR>1?"s":"")+" à part)":" ("+String(sl).replace(".",",")+" %)"),c:"r",t:a=>a.m!=null&&a.m>=0&&a.m<vidSeuil(a)},
-  {k:"hausse",n:"Achat plus cher que la fiche",d:"tarif fournisseur plus cher que le PA net de la fiche (+"+String(v.ecart).replace(".",",")+" %) : la vraie marge est plus faible",c:"r",t:a=>a.pa>0&&a.par>a.pa*(1+ec)},
   {k:"conseil",n:"Sous le conseillé +6 %",d:"prix de vente plus bas que le prix conseillé du fournisseur + 6 % (−"+String(v.ecart).replace(".",",")+" %)",c:"o",t:a=>a.pvm>0&&a.pv>0&&a.pv<a.pvm*(1-ec)},
   {k:"cher",n:"Bien au-dessus du conseillé +6 %",d:"prix de vente plus de 15 % au-dessus du prix conseillé + 6 %",c:"o",t:a=>a.pvm>0&&a.pv>a.pvm*1.15},
   {k:"haute",n:"Marge très élevée",d:"taux de marque HT au-dessus de "+String(ht).replace(".",",")+" % (erreur de prix ?)",c:"o",t:a=>a.m!=null&&a.m>ht}]} // v44 : plus de « prix d'achat manquant » ni « prix de vente manquant » ; v38 : plus d'anomalie « stock négatif » (stocks Videor pas à jour)
@@ -1410,7 +1409,7 @@ function vVid(){if(document.body.classList.contains("ph"))return vVidPh();const 
   const mg=L.filter(x=>x.m!=null),mo=mg.length?mg.reduce((s,x)=>s+x.m,0)/mg.length:null,ms=mg.map(x=>x.m).sort((a,b)=>a-b),med=ms.length?ms[ms.length>>1]:null;
   const nAn=v.vue==="anom"?L.length:L.filter(x=>AN.some(a=>a.t(x))).length,vst=L.reduce((s,x)=>s+x.vst,0);
   const kp=`<div class="grid kpis vtk">${vtK("Articles",vI(L.length),L.length!==B.length?"sur "+vI(B.length)+(v.der==="actifs"?" référencés":""):"")}${vtK("Marge moyenne",vPc(mo),"médiane "+vPc(med)+" · taux de marque HT")}
-   ${vtK("Anomalies de prix",vI(nAn),nAn?"cliquer sur « Anomalies de prix »":"",nAn?"alert":"")}${VO?vtK("CA TTC des ventes",eur.format(L.reduce((s,x)=>s+(x.vca||0),0)),"du "+vDl(Vp.a)+" au "+vDl(Vp.b)+" ("+Vp.n+" jours de caisse)")+vtK("Manque à gagner",eur.format(L.reduce((s,x)=>s+vidImp(x),0)),"sur ces ventes : marges sous le seuil, achats plus chers, prix sous le conseillé","alert"):vtK("En promo",vI(L.filter(x=>x.pr).length),"en ce moment · marge pas contrôlée")}</div>`;
+   ${vtK("Anomalies de prix",vI(nAn),nAn?"cliquer sur « Anomalies de prix »":"",nAn?"alert":"")}${VO?vtK("CA TTC des ventes",eur.format(L.reduce((s,x)=>s+(x.vca||0),0)),"du "+vDl(Vp.a)+" au "+vDl(Vp.b)+" ("+Vp.n+" jours de caisse)")+vtK("Manque à gagner",eur.format(L.reduce((s,x)=>s+vidImp(x),0)),"sur ces ventes : marges sous le seuil, prix sous le conseillé +6 %","alert"):vtK("En promo",vI(L.filter(x=>x.pr).length),"en ce moment · marge pas contrôlée")}</div>`;
   const th=(k,l,c)=>`<th class="${c||""} vtclk${v.tri===k?" vton":""}" data-vd="tri" data-v="${k}">${l}${v.tri===k?(v.dir<0?" ▾":" ▴"):""}</th>`;
   if(v.vue==="rond")L.forEach(vidRondCalc);
   const kpR=v.vue==="rond"?`<div class="grid kpis vtk">${vtK("Prix à passer au prix magique",vI(L.length),"PV TTC de X,01 € à X,04 €, vendus sur les 12 derniers mois",L.length?"alert":"")}${vtK("Baisse moyenne",L.length?vI(Math.round(L.reduce((s,x)=>s+x.rc,0)/L.length))+" ct":"—","pour passer au prix magique juste en dessous")}
