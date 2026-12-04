@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>GESTAT</title>
 <script>/* version web : réglages Supabase dans config.js (à côté de index.html). Programme PC : fournis par le programme. Sur fabz91.github.io (téléphone) : code d'accès GT1 commun avec GESTIME / GESMAR. */if(!window.api&&!/github\.io$/.test(location.hostname))document.write('<script src="config.js"><\/script>')</script>
-<meta name="gs-version" content="56">
+<meta name="gs-version" content="57">
 <style>
 /* Layout (repris de GESTIME) : bandeau blanc [icône + titre + magasin ⌂] [logo] [⚙], rangée de 4 grands onglets verts, sélecteur de période, puis cartes coiffées d'un bandeau rouge. */
 :root{
@@ -543,7 +543,7 @@ th.ctso{cursor:pointer;user-select:none;white-space:nowrap}th.ctso:hover{color:v
 <script>
 (function(){
 "use strict";
-const APP="GESTAT",APP_VERSION=56;
+const APP="GESTAT",APP_VERSION=57;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const eur=new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR",maximumFractionDigits:0});
@@ -1271,7 +1271,11 @@ function vidBuild(o,src){const I={};(o.cols||[]).forEach((c,i)=>I[c]=i);const G=
     a.m=pvht>0&&pa>0?(pvht-pa)/pvht*100:null;a.coef=pv>0&&pa>0?pv/pa:null;a.mu=pvht!=null&&pa>0?pvht-pa:null;
     // prix d'achat le plus récent : dernier PA du stock, ou tarif fournisseur (ramené à l'unité s'il est donné au colis)
     let pf=a.paf;if(pf>0&&pa>0&&a.col>1&&pf>pa*a.col*.6&&pf<pa*a.col*1.6)pf=pf/a.col;a.pfu=pf>0?pf:null;
-    const R=[a.dap,a.pfu].filter(x=>x>0);a.par=R.length?Math.max(...R):null;a.mr=pvht>0&&a.par>0?(pvht-a.par)/pvht*100:null;
+    // v57 : on garde le prix le plus RÉCENT (dernier PA ou tarif fournisseur, selon leurs dates), plus le plus cher : un vieux dernier PA (ex. lait 0,82 € le 31/01/2025) ne compte plus si le tarif de 2026 est revenu à 0,77 €
+    const R=[[a.dap,a.ddap],[a.pfu,a.dpa]].filter(x=>x[0]>0);
+    if(R.length===2&&R[0][1]&&R[1][1]&&R[0][1]!==R[1][1])a.par=(R[0][1]>R[1][1]?R[0]:R[1])[0];
+    else if(R.length===2&&!!R[0][1]!==!!R[1][1])a.par=(R[0][1]?R[0]:R[1])[0];
+    else a.par=R.length?Math.max(...R.map(x=>x[0])):null;a.mr=pvht>0&&a.par>0?(pvht-a.par)/pvht*100:null;
     a.vst=a.st>0?a.st*(a.pmp>0?a.pmp:(pa>0?pa:0)):0;
     a.s=[a.c,a.l,a.rf,a.f,a.ray,a.fam,a.sf,a.cf].map(FAC.nk).join("|")+"|"+eans.join("|");L.push(a)}
   // v33 : promotion EN COURS = dates de l'opération Videor (du lundi au dimanche, 2 semaines) ; sans dates dans le fichier, l'indicateur promo de Videor
