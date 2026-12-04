@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>GESTAT</title>
 <script>/* version web : réglages Supabase dans config.js (à côté de index.html). Programme PC : fournis par le programme. Sur fabz91.github.io (téléphone) : code d'accès GT1 commun avec GESTIME / GESMAR. */if(!window.api&&!/github\.io$/.test(location.hostname))document.write('<script src="config.js"><\/script>')</script>
-<meta name="gs-version" content="50">
+<meta name="gs-version" content="51">
 <style>
 /* Layout (repris de GESTIME) : bandeau blanc [icône + titre + magasin ⌂] [logo] [⚙], rangée de 4 grands onglets verts, sélecteur de période, puis cartes coiffées d'un bandeau rouge. */
 :root{
@@ -503,6 +503,7 @@ body.ph .vdfic{width:calc(100vw - 16px);max-height:calc(100vh - 24px);padding:14
 .vdgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
 .vdsec{border:1px solid var(--line);border-radius:10px;padding:8px 10px}.vdsec h4{margin:0 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--red)}
 .vdsec{min-width:0}.vdsec table{width:100%;min-width:0;table-layout:fixed}.vdsec td{padding:3px 2px;font-size:13px;text-align:right;border:0;white-space:normal;overflow-wrap:anywhere}.vdsec td.l{text-align:left;color:var(--muted)}
+th.ctso{cursor:pointer;user-select:none;white-space:nowrap}th.ctso:hover{color:var(--green)}th.ctso.on{color:var(--green)}
 </style>
 </head>
 <body>
@@ -542,7 +543,7 @@ body.ph .vdfic{width:calc(100vw - 16px);max-height:calc(100vh - 24px);padding:14
 <script>
 (function(){
 "use strict";
-const APP="GESTAT",APP_VERSION=50;
+const APP="GESTAT",APP_VERSION=51;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const eur=new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR",maximumFractionDigits:0});
@@ -744,7 +745,7 @@ function ctlParse(txt,caisse,iso){
   R.ca=Math.round(R.ca*100)/100;for(const k in R.cais){const c=R.cais[k];for(const f in c)if(typeof c[f]==="number")c[f]=Math.round(c[f]*100)/100}
   return R}
 
-const CTL={cache:{},load:null,up:{busy:false,msg:""},f:{t:"",cais:"",q:"",hd:"",hf:"",lim:300},list:[],voir:null,txt:{f:null,blocs:null}};
+const CTL={cache:{},load:null,up:{busy:false,msg:""},f:{t:"",cais:"",q:"",hd:"",hf:"",lim:300,so:"",sd:-1},list:[],voir:null,txt:{f:null,blocs:null}};
 const CTL_MAXJ=62; // au-delà (période longue), on montre seulement les opérations : lire des centaines de journaux serait trop long
 const CT_T={ticket:["Tickets","Ticket"],annul:["Annulations ligne","Annulation ligne"],aband:["Abandons ticket","Abandon ticket"],cbab:["Cartes abandonnées","Carte abandonnée"],retour:["Retours / remb.","Retour / remb."],tiroir:["Tiroirs","Tiroir"],rem:["Remises","Remise"],autre:["Autres","Autre"]};
 const CT_ORD=["ticket","annul","aband","cbab","retour","tiroir","rem","autre"];
@@ -848,14 +849,20 @@ function vCtl(a,b){const key=S.store+"|"+a+"|"+b;
   const nT={};J0.forEach(r=>nT[r.t]=(nT[r.t]||0)+1);
   let J=f.t?J0.filter(r=>r.t===f.t):J0;
   const kH=r=>(r.d||"")+(r.h||""),byH=(u,w)=>kH(u)<kH(w)?-1:kH(u)>kH(w)?1:(u.c||"")<(w.c||"")?-1:(u.c||"")>(w.c||"")?1:(u.b||0)-(w.b||0);
-  J=J.slice().sort(byH);CTL.list=J;
+  J=J.slice().sort(byH);
+  // v51 : tri par colonne (clic sur l'en-tête : du plus grand au plus petit, puis l'inverse) ; à égalité, ordre de l'heure
+  if(f.so){const tx=t=>String(t||"").replace(/<[^>]*>/g,"").trim().toLowerCase(),sgn=r=>Math.abs(r.mt||0); // montant sans le signe : le plus gros retour ou annulation en premier
+    const K={d:r=>r.d||"",h:r=>kH(r),c:r=>+r.c||0,cais:r=>tx(r.cais),t:r=>tx((CT_T[r.t]||CT_T.autre)[1]),tk:r=>+r.tk||0,det:r=>tx(ctlDet(r,[])),mt:sgn,pay:r=>tx(r.pay),val:r=>tx(r.val)}[f.so];
+    if(K){const D=J.map((r,i)=>[K(r),i,r]);D.sort((u,w)=>(u[0]<w[0]?-1:u[0]>w[0]?1:0)*f.sd||u[1]-w[1]);J=D.map(x=>x[2])}}
+  CTL.list=J;
   const caisL=[...new Set(ctlRows(days).map(r=>r.cais).filter(Boolean))].sort();
   const chip=(k,v,lab,on)=>`<button class="btn small${on?" primary":""}" data-ct="${k}" data-v="${esc(v)}">${lab}</button>`;
   const filt=`<div class="ctrow"><span class="lb">Caissier</span>${chip("cais","","Tous",!f.cais)}${caisL.map(c=>chip("cais",c,esc(c),f.cais===c)).join("")}</div>
     <div class="ctrow"><span class="lb">Type</span>${chip("t","",(avecTk?"Tous":"Toutes les opérations")+" ("+J0.length+")",!f.t)}${CT_ORD.filter(t=>nT[t]||f.t===t).map(t=>chip("t",t,CT_T[t][1]+" ("+(nT[t]||0)+")",f.t===t)).join("")}</div>
     <div class="ctrow"><span class="lb">Heure</span>${chip("hx","","Toutes",!f.hd&&!f.hf)}<span class="cthr">de <input type="text" inputmode="numeric" maxlength="2" class="ctht" id="ctHd" value="${esc(f.hd.slice(0,2))}" placeholder="--" aria-label="Heure de début"> h à <input type="text" inputmode="numeric" maxlength="2" class="ctht" id="ctHf" value="${esc(f.hf.slice(0,2))}" placeholder="--" aria-label="Heure de fin"> h</span></div>`;
   const nTk=J.filter(r=>r.t==="ticket"),sTk=nTk.reduce((s,r)=>s+(r.mt||0),0);
-  const head=`<thead><tr>${multi?`<th class="l">Jour</th>`:""}<th>Heure</th><th>Caisse</th><th class="l">Caissier</th><th class="l">Type</th><th>N° ticket</th><th class="l">Détail</th><th>Montant</th><th class="l">Paiement</th><th class="l">Validé par</th>${loc?"<th>Ticket</th>":""}</tr></thead>`;
+  const th=(k,lab,l)=>`<th class="ctso${l?" l":""}${f.so===k?" on":""}" data-ct="so" data-v="${k}" title="Trier (cliquer encore pour inverser)">${lab}${f.so===k?(f.sd<0?" ▼":" ▲"):""}</th>`;
+  const head=`<thead><tr>${multi?th("d","Jour",1):""}${th("h","Heure")}${th("c","Caisse")}${th("cais","Caissier",1)}${th("t","Type",1)}${th("tk","N° ticket")}${th("det","Détail",1)}${th("mt","Montant")}${th("pay","Paiement",1)}${th("val","Validé par",1)}${loc?"<th>Ticket</th>":""}</tr></thead>`;
   const ncol=(multi?1:0)+10+(loc?1:0);
   const tit=[f.cais||"tous les caissiers",f.t?(CT_T[f.t]||CT_T.autre)[0].toLowerCase():"tous les types",...(f.hd||f.hf?[(f.hd?"de "+(+f.hd.slice(0,2))+"h ":"")+(f.hf?"à "+(+f.hf.slice(0,2))+"h":"jusqu'à la fermeture")]:[])].join(" · ")+(f.q.trim()?" · « "+f.q.trim()+" »":"");
   const jr=`<div class="panel flush vtg" id="ctListe"><div class="band">Toutes les opérations <span class="vtsub">${esc(tit)}</span></div>${filt}
@@ -925,6 +932,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-ct]");if(!
   if(k==="voir"){ctlVoir(+b.dataset.k);return}if(k==="fermer"){ctlFermer();return}if(k==="imprimer"){ctlImprimer();return}
   if(k==="ent"){CTL.entEdit=true;ctlVoirRender().then(()=>{const t=document.getElementById("ctEnt");if(t)t.focus()});return}if(k==="entok"){ctlEnteteSave();return}if(k==="entx"){CTL.entEdit=false;ctlVoirRender();return}
   if(k==="tkn"){if(CTL.voir)ctlNav(+v);return}
+  if(k==="so"){if(f.so===v)f.sd=-f.sd;else{f.so=v;f.sd=-1}f.lim=300;render();return}
   if(k==="t"){f.t=v;f.lim=300}else if(k==="cais"){f.cais=v;f.lim=300}else if(k==="hx"){f.hd="";f.hf="";f.lim=300}else if(k==="plus")f.lim+=300
   else if(k==="qx"){f.q="";f.lim=300}
   else if(k==="mx"){f.cais=b.dataset.c;f.t=b.dataset.t;f.lim=300;render();const p=document.getElementById("ctListe");if(p)p.scrollIntoView({behavior:"smooth",block:"start"});return}
