@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>GESTAT</title>
 <script>/* version web : réglages Supabase dans config.js (à côté de index.html). Programme PC : fournis par le programme. Sur fabz91.github.io (téléphone) : code d'accès GT1 commun avec GESTIME / GESMAR. */if(!window.api&&!/github\.io$/.test(location.hostname))document.write('<script src="config.js"><\/script>')</script>
-<meta name="gs-version" content="54">
+<meta name="gs-version" content="55">
 <style>
 /* Layout (repris de GESTIME) : bandeau blanc [icône + titre + magasin ⌂] [logo] [⚙], rangée de 4 grands onglets verts, sélecteur de période, puis cartes coiffées d'un bandeau rouge. */
 :root{
@@ -543,7 +543,7 @@ th.ctso{cursor:pointer;user-select:none;white-space:nowrap}th.ctso:hover{color:v
 <script>
 (function(){
 "use strict";
-const APP="GESTAT",APP_VERSION=54;
+const APP="GESTAT",APP_VERSION=55;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const eur=new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR",maximumFractionDigits:0});
@@ -960,7 +960,7 @@ function vtAgg(days){const A={n:days.length,days,ca:0,cli:0,nart:0,rem:0,pay:{},
     const kk=i=>r=>e=>{e.kg=(e.kg||0)+(r[i]||0)};D.ray.forEach(r=>add(A.ray,r[0],r[1],r[2],r[3],null,kk(4)(r)));D.fam.forEach(r=>add(A.fam,r[0],r[1],r[2],r[3],r[4],kk(5)(r)));D.sf.forEach(r=>add(A.sf,r[0],r[1],r[2],r[3],r[4],kk(5)(r)));
     D.h.forEach(h=>add(A.h,h[0],vtHH(h[0])+" – "+vtHH(h[1],1),h[2],h[3],h[1]));
     D.art.forEach(a=>add(A.art,a[0],a[1],a[3],a[4],a[2],e=>{e.nj++;if(D.d>e.last)e.last=D.d;if(a[5])e.w=1}))}
-  vtFlRayon(A);return A}
+  fouPlu(A);vtFlRayon(A);return A}
 // v53 (demande du gérant, 04/12/2026) : les articles du fournisseur n° 2 « FRUITS ET LEGUMES » (liste fournisseurs de la base Videor, refaite chaque jour)
 // rangés par la caisse dans le RAYON FRAIS (ex. sous-famille FR.LEG PREEMB) passent dans le rayon FRUITS LEGUMES.
 // Ils gardent le nom de leur famille / sous-famille, recréées sous FRUITS LEGUMES (clé « FL: … ») : les totaux rayon = familles = sous-familles restent justes.
@@ -968,11 +968,11 @@ const vtFlFou=n=>/^FRUITS?\s*(ET|&)?\s*L[EÉ]GUMES?$/i.test(String(n||"").trim()
 function vtFlRayon(A){if(!fouOk())return;const R=vtLst(A.ray),dst=R.find(r=>/FRUIT/i.test(r.nm)&&/L[EÉ]G/i.test(r.nm)&&!/\bLS\b/i.test(r.nm));if(!dst)return;
   const mv=(o,e,sg)=>{if(e.w)o.kg=(o.kg||0)+sg*e.q;else o.q+=sg*e.q;o.ca+=sg*e.ca};
   for(const e of vtLst(A.art)){if(!vtFlFou(fouDe(e.k)))continue;const sf=A.sf[e.x],fam=sf&&A.fam[sf.x],ray=fam&&A.ray[fam.x];
-    if(!ray||ray===dst||!/FRAIS/i.test(ray.nm))continue;
+    if(!ray||ray===dst)continue; /* v55 : tout rayon (ex. CITRON VERT rangé par la caisse dans PAINS), plus seulement le RAYON FRAIS */
     const fk="FL:"+fam.k,sk="FL:"+sf.k;
     const f2=A.fam[fk]||(A.fam[fk]={k:fk,nm:fam.nm,q:0,ca:0,kg:0,x:dst.k,nj:0,last:""}),s2=A.sf[sk]||(A.sf[sk]={k:sk,nm:sf.nm,q:0,ca:0,kg:0,x:fk,nj:0,last:""});
     mv(ray,e,-1);mv(fam,e,-1);mv(sf,e,-1);mv(dst,e,1);mv(f2,e,1);mv(s2,e,1);e.x=sk}
-  for(const o of[A.sf,A.fam])for(const k in o){const x=o[k];if(!k.startsWith("FL:")&&Math.abs(x.ca)<0.005&&!x.q&&!(x.kg>0.0005))delete o[k]}}
+  for(const o of[A.sf,A.fam,A.ray])for(const k in o){const x=o[k];if(!k.startsWith("FL:")&&Math.abs(x.ca)<0.005&&!x.q&&!(x.kg>0.0005))delete o[k]}}
 const vtLst=o=>Object.values(o);
 const vtKg=v=>(Math.round((v||0)*10)/10).toFixed(1).replace(".",",")+" kg";
 const vtQe=e=>e.w?vtKg(e.q):vtQ(e.q)+(e.kg?" + "+vtKg(e.kg):"");
@@ -1060,19 +1060,30 @@ function vtSynth(A){const R=vtLst(A.ray).sort((u,w)=>w.ca-u.ca),H=vtLst(A.h).fil
 const FOU={m:null,f:[],quand:"",mag:"",t:0,busy:false,etat:"lecture…"};
 const fouKey=k=>String(k==null?"":k).trim().replace(/^0+(?=\d{8})/,""); // même nettoyage que les codes des ventes (vtParse)
 function fouBuild(o){const m=new Map();for(const[k,i]of Object.entries(o.m||{})){const n=fouKey(k);if(n&&!m.has(n))m.set(n,i);
-    const plu=k.length===13&&/^0{7,}(\d{1,6})$/.exec(k); /* v52 : seulement les vrais codes PLU à 13 chiffres (0000000000102 = BANANE) ; « 000000000102 » = code 0000000001021 (ROLDAN 1 €) sans sa clé, il prenait la place de la banane */if(plu){const p=plu[1].replace(/^0+(?=\d)/,"");const q=p+"E".repeat(Math.max(0,12-p.length));if(!m.has(q))m.set(q,i)}} /* v30 : article au PLU (0000000000158) = « 158EEEEEEEEE » dans les ventes */FOU.m=m;FOU.f=o.f||[];FOU.quand=o.quand||"";FOU.mag=o.mag||""}
+    const plu=k.length===13&&/^0{7,}(\d{1,6})$/.exec(k); /* v52 : seulement les vrais codes PLU à 13 chiffres (0000000000102 = BANANE) ; « 000000000102 » = code 0000000001021 (ROLDAN 1 €) sans sa clé, il prenait la place de la banane */if(plu){const p=plu[1].replace(/^0+(?=\d)/,"");const q=p+"E".repeat(Math.max(0,12-p.length));if(!m.has(q))m.set(q,i)}} /* v30 : article au PLU (0000000000158) = « 158EEEEEEEEE » dans les ventes */FOU.m=m;FOU.f=o.f||[];FOU.lib=o.lib||null;FOU.plu=null;FOU.quand=o.quand||"";FOU.mag=o.mag||""}
 const fouOk=()=>!!(FOU.m&&FOU.mag===S.store);
-function fouDe(k){if(!fouOk())return "";const i=FOU.m.get(fouKey(k));return i==null?"":(FOU.f[i]||"")}
+function fouDe(k){if(!fouOk())return "";const K=fouKey(k);let i=FOU.m.get(K);if(i==null&&FOU.plu)i=FOU.plu.get(K);return i==null?"":(FOU.f[i]||"")}
+// v55 : article pesé vendu sous un code balance (« 108EEEEEEEEE ») que la fiche Videor n'a pas (ex. CITRON VERT : seulement 2010000012147) :
+// on retrouve son fournisseur par le libellé exact d'un article balance de Videor (o.lib, calculé sur le PC Videor, envoyé avec la liste)
+const fouNk=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/gi,"").toUpperCase();
+function fouPlu(A){if(!fouOk()||!FOU.lib)return;FOU.plu=FOU.plu||new Map();
+  for(const e of vtLst(A.art)){if(!/E$/.test(e.k))continue;const K=fouKey(e.k);if(FOU.m.has(K)||FOU.plu.has(K))continue;const i=FOU.lib[fouNk(e.nm)];if(i!=null)FOU.plu.set(K,i)}}
+// libellés des articles balance de la base Videor → n° du fournisseur dans o.f (seulement les libellés qui ne désignent qu'un seul article balance)
+function fouLibBuild(o,b){try{const C=b.cols||[],iL=C.indexOf("LIBELLE"),iE=C.indexOf("TOUS_EAN"),iF=C.indexOf("FOURNISSEUR");if(iL<0||iE<0||iF<0)return;
+    const cnt={},lib={};for(const r of b.rows||[]){const E=String(r[iE]||"").split(/\s+/);if(!E.some(x=>/^2010000\d{6}$/.test(x)||/^0{9,}\d{1,4}$/.test(x)))continue; /* code balance : 2010000…… ou PLU 0000000000102 (pas 0000000851840 = code DIAPAR) */
+      const k=fouNk(r[iL]),f=String(r[iF]||"").trim();if(!k||!f)continue;cnt[k]=(cnt[k]||0)+1;let i=o.f.indexOf(f);if(i<0){o.f.push(f);i=o.f.length-1}lib[k]=i}
+    for(const k in cnt)if(cnt[k]>1)delete lib[k];o.lib=lib}catch(e){console.error(e)}}
 async function fouSync(force){if(FOU.busy||!S.store)return;if(!force&&fouOk()&&Date.now()-FOU.t<30*60000)return;FOU.busy=true;let chg=false,o=null;
   try{if(PC){let t=null;try{t=window.api.load("articles-fournisseurs-videor")}catch(e){FOU.etat="lecture du fichier impossible ("+(e.message||e)+")"}
-      if(t){try{o=JSON.parse(t)}catch(e){o=null;FOU.etat="fichier illisible ("+(e.message||e)+")"}}else if(!FOU.etat)FOU.etat="pas de fichier sur ce PC"}
+      if(t){try{o=JSON.parse(t)}catch(e){o=null;FOU.etat="fichier illisible ("+(e.message||e)+")"}}else if(!FOU.etat)FOU.etat="pas de fichier sur ce PC"
+      if(o&&o.m&&!o.lib){try{const tb=window.api.load("articles-videor");if(tb)fouLibBuild(o,JSON.parse(tb))}catch(e){console.error(e)}}}
     if(o&&o.m){if((o.mag||S.store)===S.store&&(o.quand!==FOU.quand||!fouOk())){if(!o.mag)o.mag=S.store;fouBuild(o);chg=true;FOU.etat=""}}
     if(!fouOk()&&vtCfgSb()){try{const r=await vtSb("gesmar_ventes?magasin=eq."+encodeURIComponent(S.store+".four")+"&select=data");const d=r&&r[0]&&r[0].data;
         if(d&&d.m){fouBuild(d);chg=true;FOU.etat=""}else if(!o)FOU.etat="liste pas encore envoyée par le PC Videor"}catch(e){if(!o)FOU.etat="lecture en ligne impossible ("+(e.message||e)+")"}}
     FOU.t=Date.now()}catch(e){FOU.etat="erreur ("+(e.message||e)+")";console.error(e)}finally{FOU.busy=false}
   if(chg||!fouOk())render();
   // PC Videor : envoi en ligne pour les autres PC et le téléphone (une fois par fichier), après l'affichage
-  if(o&&o.m&&o.mag&&vtCfgSb()&&rawLoad("gestat-four-envoi")!==o.mag+"|"+o.quand){try{await vtSb("gesmar_ventes?on_conflict=id",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify([{id:o.mag+".four",magasin:o.mag+".four",jour:"2000-01-01",data:o,updated_at:new Date().toISOString()}])});rawSave("gestat-four-envoi",o.mag+"|"+o.quand)}catch(e){console.error("envoi fournisseurs",e)}}}
+  if(o&&o.m&&o.mag&&vtCfgSb()&&rawLoad("gestat-four-envoi")!==o.mag+"|"+o.quand+(o.lib?"|lib":"")){try{await vtSb("gesmar_ventes?on_conflict=id",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify([{id:o.mag+".four",magasin:o.mag+".four",jour:"2000-01-01",data:o,updated_at:new Date().toISOString()}])});rawSave("gestat-four-envoi",o.mag+"|"+o.quand+(o.lib?"|lib":""))}catch(e){console.error("envoi fournisseurs",e)}}}
 setTimeout(()=>fouSync(),4000);setInterval(()=>fouSync(),30*60000);
 function vtTree(A){const F=vtLst(A.fam),SF=vtLst(A.sf),AR=vtLst(A.art),fBy={},sBy={},aBy={};
   F.forEach(f=>(fBy[f.x]=fBy[f.x]||[]).push(f));SF.forEach(s=>(sBy[s.x]=sBy[s.x]||[]).push(s));AR.forEach(x=>(aBy[x.x]=aBy[x.x]||[]).push(x));
