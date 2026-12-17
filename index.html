@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>GESTAT</title>
 <script>/* version web : réglages Supabase dans config.js (à côté de index.html). Programme PC : fournis par le programme. Sur fabz91.github.io (téléphone) : code d'accès GT1 commun avec GESTIME / GESMAR. */if(!window.api&&!/github\.io$/.test(location.hostname))document.write('<script src="config.js"><\/script>')</script>
-<meta name="gs-version" content="72">
+<meta name="gs-version" content="73">
 <style>
 /* Layout (repris de GESTIME) : bandeau blanc [icône + titre + magasin ⌂] [logo] [⚙], rangée de 4 grands onglets verts, sélecteur de période, puis cartes coiffées d'un bandeau rouge. */
 :root{
@@ -536,7 +536,7 @@ th.ctso{cursor:pointer;user-select:none;white-space:nowrap}th.ctso:hover{color:v
     <!-- v25 : onglet Fiche article retiré : la fiche s'ouvre dans l'onglet en cours (clic sur un article), avec un bouton Retour -->
     <!-- v19 : onglet Top ventes (classement ABC) retiré à son tour (vtAbc gardé) -->
     <!-- v18 : onglet Alertes retiré (à remettre plus tard : vtAlertes est gardé) -->
-    <button role="tab" data-tab="fidelite" class="pconly">Fidélité</button><!-- v72 : relevés de fidélité DIAPAR / caisse -->
+    <!-- v73 : onglet Fidélité déplacé dans GESCOUNT (demande du gérant, 17/12) ; GESTAT envoie seulement les relevés reçus par GES -->
     <button role="tab" data-tab="controle">Caisse</button>
 </nav>
 <div class="menu" id="storeMenu" role="menu" hidden></div>
@@ -547,7 +547,7 @@ th.ctso{cursor:pointer;user-select:none;white-space:nowrap}th.ctso:hover{color:v
 <script>
 (function(){
 "use strict";
-const APP="GESTAT",APP_VERSION=72;
+const APP="GESTAT",APP_VERSION=73;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const eur=new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR",maximumFractionDigits:0});
@@ -1564,7 +1564,7 @@ async function fidGes(mag){const G=window.gesDiapar;if(!G||!G.documents)return 0
     if(old){if(d.statut&&old.statut!==d.statut){old.statut=d.statut;await fidEnvoyer(mag,old)}continue}
     try{const r=fidLire(await G.lire(mag,d.id),d.f);if(!r)continue;r.mis=d.date||"";r.statut=d.statut||"";r.src="intranet";FID.rel[r.au]=r;n++;await fidEnvoyer(mag,r)}catch(e){console.error("fid",d.f,e)}}
   return n}
-async function fidEnvoyer(mag,r){if(!vtCfgSb())return;try{await vtSb("gesmar_ventes?on_conflict=id",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify([{id:mag+".fid|"+r.au,magasin:mag+".fid",jour:r.au,data:r,updated_at:new Date().toISOString()}])})}catch(e){FID.msg="Envoi en ligne impossible : "+(e.message||e)}}
+async function fidEnvoyer(mag,r){if(!vtCfgSb())return false;try{await vtSb("gesmar_ventes?on_conflict=id",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify([{id:mag+".fid|"+r.au,magasin:mag+".fid",jour:r.au,data:r,updated_at:new Date().toISOString()}])});return true}catch(e){FID.msg="Envoi en ligne impossible : "+(e.message||e);return false}}
 async function fidImporter(files){const mag=S.store;let ok=0,ko=[];
   for(const f of files){try{const r=fidLire(new Uint8Array(await f.arrayBuffer()),f.name);if(!r){ko.push(f.name+" (pas un relevé de fidélité)");continue}
       if(FID_CLIENT[mag]&&r.client&&r.client!==FID_CLIENT[mag]){ko.push(f.name+" (n° client "+r.client+" : autre magasin)");continue}
@@ -1606,8 +1606,15 @@ function vFid(){fidCharger(false);const mag=S.store,R=Object.values(FID.rel).fil
 document.addEventListener("change",e=>{if(e.target.id==="fidImp"&&e.target.files&&e.target.files.length)fidImporter([...e.target.files])});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-fid]");if(!b)return;e.preventDefault();
   if(b.dataset.fid==="carte"){try{if(b.dataset.v)localStorage.setItem("gestat.fidcarte."+S.store,b.dataset.v);else localStorage.removeItem("gestat.fidcarte."+S.store)}catch(_){}FID.lu={};render()}});
-if(window.gesDiapar&&window.gesDiapar.surMaj)window.gesDiapar.surMaj(()=>{FID.load=null;if(S.tab==="fidelite")render();else fidCharger(true)});
-const TABS=[["synth","Synthèse"],["rayons","Rayons et familles"],["articles","Articles"],["heures","Heures"],["videor","Videor"],["fidelite","Fidélité"],["controle","Caisse"]];
+// v73 : l'onglet est dans GESCOUNT ; sur le PC du magasin, GESTAT lit les relevés reçus par la relève DIAPAR de GES et les met en ligne (gesmar_ventes « <mag>.fid »)
+async function fidFondMag(mag){const G=window.gesDiapar;let docs=[];try{docs=await G.documents(mag)}catch(e){return}const k0="gestat-fid-envoi-"+mag;let sent={};try{sent=JSON.parse(rawLoad(k0)||"{}")||{}}catch(e){}
+  for(const d of docs){if(d.type!=="RELEVES"||!/^Releve_Fid_/i.test(d.f||""))continue;const k=d.id+"|"+(d.statut||"");if(sent[k])continue;
+    try{const r=fidLire(await G.lire(mag,d.id),d.f);if(!r){sent[k]=1;continue}if(FID_CLIENT[mag]&&r.client!==FID_CLIENT[mag]){sent[k]=1;continue}r.mis=d.date||"";r.statut=d.statut||"";r.src="intranet";
+      if(await fidEnvoyer(mag,r))sent[k]=1}catch(e){console.error("fid",d.f,e)}}
+  rawSave(k0,JSON.stringify(sent))}
+let FID_COURS=false;async function fidFond(){if(!window.gesDiapar||!vtCfgSb()||FID_COURS)return;FID_COURS=true;try{for(const m of MAGS)await fidFondMag(m.id)}finally{FID_COURS=false}}
+if(window.gesDiapar){setTimeout(fidFond,60000);setInterval(fidFond,3600000);if(window.gesDiapar.surMaj)window.gesDiapar.surMaj(()=>setTimeout(fidFond,5000))}
+const TABS=[["synth","Synthèse"],["rayons","Rayons et familles"],["articles","Articles"],["heures","Heures"],["videor","Videor"],["controle","Caisse"]];
 function render(){if(!TABS.some(t=>t[0]===S.tab))S.tab="synth";S.vt.vue=S.tab; // v32 : onglet Videor aussi sur téléphone (version simple : vVidPh)
   document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===S.tab));
   $("#storeName").textContent=storeNom();$("#gearPas").hidden=!S.majNew;
